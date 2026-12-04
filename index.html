@@ -182,18 +182,23 @@
         <h2>Higher success or fewer calls, on six policies</h2>
       </div>
       <div class="reveal">
-        <div class="tabs" id="res-tabs" role="tablist"></div>
-        <div class="media chart-card chart-solo">
-          <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
-          <div class="legend">
-            <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
-            <span><i style="background:#2f6fd6"></i>Official default</span>
-            <span><i style="background:#8a8f98"></i>Prior methods</span>
-            <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
-            <span class="shade">Shaded: worse and costlier than FIT</span>
+        <div class="res-grid">
+          <div class="media chart-card">
+            <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
+            <div class="legend">
+              <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
+              <span><i style="background:#2f6fd6"></i>Official default</span>
+              <span><i style="background:#8a8f98"></i>Prior methods</span>
+              <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
+              <span class="shade">Shaded: worse and costlier than FIT</span>
+            </div>
+          </div>
+          <div class="card res-side">
+            <div class="res-side-head"><span>FIT vs. official default</span><span>success</span><span>calls</span></div>
+            <div id="res-list" role="tablist"></div>
+            <p class="res-why" id="res-why"></p>
           </div>
         </div>
-        <p class="res-note" id="res-note"></p>
         <details class="fold">
           <summary>Full table</summary>
           <div class="fold-body">
@@ -333,36 +338,39 @@
     </div>
   </section>
 
-  <!-- ================= CODE ================= -->
+  <!-- ================= CODE + CITATION ================= -->
   <section id="code">
-    <div class="narrow reveal">
-      <div class="kicker">Code</div>
-      <h2>Plan a deployment in one command</h2>
-      <div class="bib">
+    <div class="wrap code-grid">
+      <div class="reveal">
+        <div class="kicker">Code</div>
+        <h2>Plan a deployment in one command</h2>
+        <div class="bib">
 <pre><span class="c"># NumPy only</span>
 pip install git+https://github.com/Detachm/fit-async
 
-<span class="c"># synchronous curve + request time → execution length, robots per GPU</span>
-fit plan --curve sync_curve.csv --request-time 0.6 --control-hz 20</pre>
+<span class="c"># synchronous curve + request time</span>
+<span class="c"># → execution length, robots per GPU</span>
+fit plan --curve sync_curve.csv \
+         --request-time 0.6 --control-hz 20</pre>
+        </div>
+        <p class="code-link"><a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async →</a></p>
       </div>
-      <p class="code-link"><a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async →</a></p>
-    </div>
-  </section>
-
-  <!-- ================= BIBTEX ================= -->
-  <section id="bibtex">
-    <div class="narrow reveal">
-      <div class="kicker">Citation</div>
-      <div class="bib">
-        <button class="copy" id="copy-bib" type="button">Copy</button>
-<pre id="bibtex">@article{liu2026fit,
-  title   = {Fitting Execution Length to Inference Time
-             for Asynchronous Visuomotor Policies},
-  author  = {Liu, Han and Zhao, Zesen and Zheng, Boyuan and
-             Shen, Hui and Chai, Joyce and Mao, Z. Morley},
+      <div class="reveal" id="bibtex">
+        <div class="kicker">Citation</div>
+        <h2>BibTeX</h2>
+        <div class="bib">
+          <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex-text">@article{liu2026fit,
+  title   = {Fitting Execution Length to Inference
+             Time for Asynchronous Visuomotor
+             Policies},
+  author  = {Liu, Han and Zhao, Zesen and
+             Zheng, Boyuan and Shen, Hui and
+             Chai, Joyce and Mao, Z. Morley},
   journal = {arXiv preprint},
   year    = {2026}
 }</pre>
+        </div>
       </div>
     </div>
   </section>

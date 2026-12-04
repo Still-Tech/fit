@@ -147,15 +147,8 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = g;
 
-    // one-line note
-    const def = METHODS[0].v[idx];
-    const f = METHODS.find((mm) => mm.kind === 'fit').v[idx];
-    const ds = f[0] - def[0];
-    const dc = (f[1] - def[1]) / def[1] * 100;
-    const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
-    document.getElementById('res-note').innerHTML =
-      `<b>${POLICIES[idx].name}:</b> FIT vs. official default <span class="pill">${sgn(ds, 1)} pp success</span><span class="pill">${sgn(dc, 0)}% calls</span>` +
-      (NOTES[POLICIES[idx].key] ? ` <span class="why">${NOTES[POLICIES[idx].key]}</span>` : '');
+    document.querySelectorAll('#res-list .res-row').forEach((r) => r.classList.toggle('on', +r.dataset.i === idx));
+    document.getElementById('res-why').textContent = NOTES[POLICIES[idx].key] || '';
 
     document.querySelectorAll('#res-table [data-col]').forEach((c) => {
       c.classList.toggle('col-on', +c.dataset.col === idx);
@@ -169,14 +162,20 @@
 
   function initExplorer() {
     buildTable();
-    const tabs = document.getElementById('res-tabs');
-    if (!tabs) return;
-    tabs.innerHTML = POLICIES.map((p, i) => `<button class="tab${i ? '' : ' on'}" data-i="${i}" role="tab">${p.name}<small>${p.bench}</small></button>`).join('');
-    tabs.addEventListener('click', (e) => {
-      const b = e.target.closest('.tab');
-      if (!b) return;
-      tabs.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t === b));
-      drawChart(+b.dataset.i);
+    const list = document.getElementById('res-list');
+    if (!list) return;
+    const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+    const fitM = METHODS.find((mm) => mm.kind === 'fit');
+    list.innerHTML = POLICIES.map((p, i) => {
+      const def = METHODS[0].v[i], f = fitM.v[i];
+      const ds = f[0] - def[0], dc = (f[1] - def[1]) / def[1] * 100;
+      return `<button class="res-row" data-i="${i}" role="tab"><span class="nm">${p.name}<small>${p.bench}</small></span>` +
+        `<span class="ds ${ds >= 0 ? 'up' : 'dn'}">${sgn(ds, 1)}<small> pp</small></span>` +
+        `<span class="dc ${dc <= 0 ? 'up' : 'dn'}">${sgn(dc, 0)}<small>%</small></span></button>`;
+    }).join('');
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.res-row');
+      if (b) drawChart(+b.dataset.i);
     });
     drawChart(0);
   }
@@ -221,7 +220,7 @@
 
     const copy = document.getElementById('copy-bib');
     if (copy) copy.addEventListener('click', () => {
-      const txt = document.getElementById('bibtex').innerText;
+      const txt = document.getElementById('bibtex-text').innerText;
       navigator.clipboard.writeText(txt).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1600); });
     });
   }
