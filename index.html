@@ -1,737 +1,385 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="Inference latency changes which actions a robot executes. FIT, a training-free planner, matches execution length to latency and helps one GPU serve many robots.">
-  <title>FIT: Fitting Execution Length to Inference Time for Asynchronous Robot Policies</title>
-  <!-- Edit headline numbers here. Run tools/sync_data.py to refresh the marked research data. -->
-  <script>
-    const PROJECT = {
-      title: 'FIT: Fitting Execution Length to Inference Time for Asynchronous Robot Policies',
-      authors: 'Authors TBD', bibAuthor: 'TBD',
-      year: 2026,
-      gpuGB: 24, robots: 16, hz: 20, holdSteps: 0, serviceMs: 26,
-      horizon: 32, initialDelay: 4, initialExecution: 24,
-      delayRange: [0, 16], executionRange: [4, 28],
-      speedup: 18,
-      anomaly: [
-        {name: 'Slow backend', value: 86.7},
-        {name: 'Fast backend', value: 3.3},
-        {name: 'Fast + wait', value: 93.3},
-        {name: 'Fast + matched E', value: 90.0}
-      ],
-      regret: 1.7, regretCI: [0.0, 4.0], budgetMs: 200,
-      throughput: 16.3, teDelta: 0.0, teCI: [-3.1, 2.9], gpuSavingPercent: 49,
-      deploymentEpisodes: 96, deploymentTasks: 24, deploymentInitialStates: 4,
-      blindTasks: 24, blindInitialStates: 10,
-      familyEpisodes: {ACT: 100, GR00T: 100, pi05: 100, XWAM: 120, SmolVLA: 300},
-      actCheckpoints: 3, liberoTasks: 10, smolSourceDelay: 5, callsPerSteps: 100,
-      chartStep: 4, confidenceLevel: 95, scoreRange: [0, 100], familySuccessRange: [40, 100], successTickStep: 20,
-      robotColumns: 8, memoryExceededRobots: 24,
-      familySummary: {delta: 7.7, ci: [3.6, 11.7], families: ['ACT', 'GR00T', 'X-WAM']},
-      // BEGIN SYNCED RESEARCH DATA
-      research: {
-        "heatmap": {
-          "4": {
-            "4": 61,
-            "8": 62,
-            "12": 69,
-            "16": 71,
-            "20": 79,
-            "24": 77,
-            "28": 80
-          },
-          "8": {
-            "8": 70,
-            "12": 73,
-            "16": 74,
-            "20": 74,
-            "24": 71
-          },
-          "12": {
-            "12": 71,
-            "16": 69,
-            "20": 65
-          },
-          "16": {
-            "16": 65
-          }
-        },
-        "chosen": [
-          [
-            4,
-            24
-          ],
-          [
-            8,
-            20
-          ],
-          [
-            12,
-            16
-          ]
-        ],
-        "best": [
-          [
-            4,
-            28
-          ],
-          [
-            8,
-            16
-          ],
-          [
-            8,
-            20
-          ],
-          [
-            12,
-            12
-          ]
-        ],
-        "budget": {
-          "latency_steps": [
-            4,
-            8,
-            12,
-            16
-          ],
-          "latency_ms": [
-            200,
-            400,
-            600,
-            800
-          ],
-          "sync": {
-            "4": 49.166666666666664,
-            "8": 56.666666666666664,
-            "12": 64.58333333333333,
-            "16": 65.41666666666667,
-            "20": 70.83333333333333,
-            "24": 78.75,
-            "28": 81.25,
-            "32": 77.08333333333333
-          },
-          "kappa": {
-            "bayes": 0.04458059854377332,
-            "K2": 0.010162601626016256,
-            "zero": 0.0
-          },
-          "max_score_E": {
-            "bayes": {
-              "4": 24,
-              "8": 20,
-              "12": 16,
-              "16": 16
-            },
-            "K2": {
-              "4": 24,
-              "8": 20,
-              "12": 16,
-              "16": 16
-            },
-            "zero": {
-              "4": 24,
-              "8": 20,
-              "12": 16,
-              "16": 16
-            }
-          },
-          "max_score": {
-            "bayes": {
-              "4": 76.25697296309738,
-              "8": 71.26394592619478,
-              "12": 66.27091888929216,
-              "16": 54.25806687892139
-            },
-            "K2": {
-              "4": 80.11178861788618,
-              "8": 78.97357723577235,
-              "12": 77.83536585365854,
-              "16": 71.880081300813
-            },
-            "zero": {
-              "4": 81.25,
-              "8": 81.25,
-              "12": 81.25,
-              "16": 77.08333333333333
-            }
-          },
-          "predicted_loss": {
-            "bayes": [
-              0.0,
-              -4.993027036902603,
-              -9.98605407380522,
-              -21.998906084175992
-            ],
-            "K2": [
-              0.0,
-              -1.1382113821138233,
-              -2.2764227642276325,
-              -8.231707317073173
-            ],
-            "zero": [
-              0.0,
-              0.0,
-              0.0,
-              -4.166666666666671
-            ]
-          },
-          "measured_loss": [
-            0,
-            -6,
-            -9,
-            -15
-          ],
-          "delta_pp": 3,
-          "predicted_budget_steps": {
-            "bayes": 4,
-            "K2": 12,
-            "zero": 12
-          },
-          "measured_budget_steps": 4,
-          "source": "Frozen eval_i427.plan and xwam_logo.s_at/kappas; i427 synchronous summaries"
-        },
-        "budget_boundaries": {
-          "ours_steps": 4,
-          "measured_steps": 4,
-          "two_cell_steps": 12,
-          "no_staleness_steps": 12,
-          "ours_ms": 200,
-          "baseline_ms": 600,
-          "reference_d4_best": 80,
-          "d12_best": 71,
-          "measured_drop_pp": 9,
-          "delta_pp": 3
-        },
-        "acceleration": [
-          {
-            "family": "GR00T",
-            "d": 1,
-            "source_E": 4,
-            "ours_E": 8,
-            "source_success": 70,
-            "ours_success": 79,
-            "episodes": 100
-          },
-          {
-            "family": "ACT",
-            "checkpoint": 1,
-            "d": 2,
-            "source_E": 4,
-            "ours_E": 8,
-            "source_success": 46,
-            "ours_success": 54,
-            "episodes": 100
-          },
-          {
-            "family": "ACT",
-            "checkpoint": 2,
-            "d": 2,
-            "source_E": 4,
-            "ours_E": 8,
-            "source_success": 48,
-            "ours_success": 63,
-            "episodes": 100
-          },
-          {
-            "family": "ACT",
-            "checkpoint": 3,
-            "d": 2,
-            "source_E": 4,
-            "ours_E": 8,
-            "source_success": 60,
-            "ours_success": 70,
-            "episodes": 100
-          },
-          {
-            "family": "X-WAM",
-            "d": 2,
-            "source_E": 24,
-            "ours_E": 30,
-            "source_success": 81.7,
-            "ours_success": 80.0,
-            "episodes": 120
-          },
-          {
-            "family": "π0.5",
-            "d": 1,
-            "source_E": 3,
-            "ours_E": 7,
-            "source_success": 92,
-            "ours_success": 96,
-            "episodes": 100
-          },
-          {
-            "family": "SmolVLA",
-            "d": 1,
-            "source_E": 5,
-            "ours_E": 2,
-            "source_success": 72,
-            "ours_success": 72,
-            "episodes": 300
-          }
-        ],
-        "deployment": [
-          {
-            "service_ms": 26,
-            "E": 24,
-            "slack_steps": 8,
-            "points": [
-              {
-                "R": 1,
-                "n": 192,
-                "successes": 151,
-                "success": 0.7864583333333334,
-                "success_ci": [
-                  0.6770833333333334,
-                  0.8802083333333334
-                ],
-                "tasks_per_hour": 170.45294200649076,
-                "tasks_per_hour_ci": [
-                  132.09857488364264,
-                  219.00640457280807
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 4,
-                "cell": "i433d/formal-R1-E24-ms26+i433d/extra-R1-E24-ms26"
-              },
-              {
-                "R": 4,
-                "n": 96,
-                "successes": 76,
-                "success": 0.7916666666666666,
-                "success_ci": [
-                  0.6770833333333334,
-                  0.8958333333333334
-                ],
-                "tasks_per_hour": 691.8700214945,
-                "tasks_per_hour_ci": [
-                  527.0671275302869,
-                  899.6134206575645
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 6,
-                "cell": "i433d/formal-R4-E24-ms26",
-                "delta_vs_1": 0.010416666666666666,
-                "delta_ci": [
-                  -0.03125,
-                  0.0625
-                ],
-                "pairs": 96
-              },
-              {
-                "R": 8,
-                "n": 96,
-                "successes": 77,
-                "success": 0.8020833333333334,
-                "success_ci": [
-                  0.6875,
-                  0.8958333333333334
-                ],
-                "tasks_per_hour": 1424.6892165365714,
-                "tasks_per_hour_ci": [
-                  1099.1726049862361,
-                  1826.0464540304927
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 4,
-                "cell": "i433d/formal-R8-E24-ms26",
-                "delta_vs_1": 0.020833333333333332,
-                "delta_ci": [
-                  -0.03125,
-                  0.08333333333333333
-                ],
-                "pairs": 96
-              },
-              {
-                "R": 16,
-                "n": 192,
-                "successes": 152,
-                "success": 0.7916666666666666,
-                "success_ci": [
-                  0.6875,
-                  0.8854166666666666
-                ],
-                "tasks_per_hour": 2781.989768358171,
-                "tasks_per_hour_ci": [
-                  2153.9511397765077,
-                  3583.2628103701195
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 5,
-                "cell": "i433d/formal-R16-E24-ms26+i433d/extra-R16-E24-ms26",
-                "delta_vs_1": 0.005208333333333333,
-                "delta_ci": [
-                  -0.036458333333333336,
-                  0.052083333333333336
-                ],
-                "pairs": 192
-              }
-            ],
-            "memory_limit": 24
-          },
-          {
-            "service_ms": 150,
-            "E": 16,
-            "slack_steps": 16,
-            "points": [
-              {
-                "R": 1,
-                "n": 96,
-                "successes": 69,
-                "success": 0.71875,
-                "success_ci": [
-                  0.5833333333333334,
-                  0.84375
-                ],
-                "tasks_per_hour": 150.28132373404318,
-                "tasks_per_hour_ci": [
-                  109.72093088541864,
-                  205.27867285360423
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 4,
-                "cell": "i434-E16-ms150"
-              },
-              {
-                "R": 2,
-                "n": 96,
-                "successes": 69,
-                "success": 0.71875,
-                "success_ci": [
-                  0.59375,
-                  0.8333333333333334
-                ],
-                "tasks_per_hour": 302.7237828285906,
-                "tasks_per_hour_ci": [
-                  221.0524931251203,
-                  413.8262200339921
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 9,
-                "cell": "i433e/formal-R2-E16-ms150",
-                "delta_vs_1": 0.0,
-                "delta_ci": [
-                  -0.07291666666666667,
-                  0.08333333333333333
-                ],
-                "pairs": 96
-              },
-              {
-                "R": 4,
-                "n": 96,
-                "successes": 76,
-                "success": 0.7916666666666666,
-                "success_ci": [
-                  0.6875,
-                  0.875
-                ],
-                "tasks_per_hour": 688.1504071430817,
-                "tasks_per_hour_ci": [
-                  528.459878986272,
-                  904.199474139775
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 13,
-                "cell": "i433e/formal-R4-E16-ms150",
-                "delta_vs_1": 0.07291666666666667,
-                "delta_ci": [
-                  -0.03125,
-                  0.1875
-                ],
-                "pairs": 96
-              },
-              {
-                "R": 8,
-                "n": 96,
-                "successes": 36,
-                "success": 0.375,
-                "success_ci": [
-                  0.23958333333333334,
-                  0.5104166666666666
-                ],
-                "tasks_per_hour": 464.01718582169707,
-                "tasks_per_hour_ci": [
-                  273.7990897098846,
-                  691.0527231897954
-                ],
-                "hold": 16389,
-                "skipped": 990,
-                "max_arrival": 30,
-                "cell": "i433e/formal-R8-E16-ms150",
-                "delta_vs_1": -0.34375,
-                "delta_ci": [
-                  -0.5,
-                  -0.17708333333333334
-                ],
-                "pairs": 96
-              }
-            ],
-            "memory_limit": null
-          },
-          {
-            "service_ms": 300,
-            "E": 16,
-            "slack_steps": 16,
-            "points": [
-              {
-                "R": 1,
-                "n": 96,
-                "successes": 77,
-                "success": 0.8020833333333334,
-                "success_ci": [
-                  0.6979166666666666,
-                  0.8958333333333334
-                ],
-                "tasks_per_hour": 181.98529411764704,
-                "tasks_per_hour_ci": [
-                  140.40552965713198,
-                  235.23698577517362
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 7,
-                "cell": "i434-E16-ms300"
-              },
-              {
-                "R": 2,
-                "n": 96,
-                "successes": 67,
-                "success": 0.6979166666666666,
-                "success_ci": [
-                  0.5833333333333334,
-                  0.8020833333333334
-                ],
-                "tasks_per_hour": 290.139235557694,
-                "tasks_per_hour_ci": [
-                  218.0339166432957,
-                  383.7566651447285
-                ],
-                "hold": 0,
-                "skipped": 0,
-                "max_arrival": 14,
-                "cell": "i433e/formal-R2-E16-ms300",
-                "delta_vs_1": -0.10416666666666667,
-                "delta_ci": [
-                  -0.16666666666666666,
-                  -0.041666666666666664
-                ],
-                "pairs": 96
-              },
-              {
-                "R": 4,
-                "n": 96,
-                "successes": 35,
-                "success": 0.3645833333333333,
-                "success_ci": [
-                  0.25,
-                  0.4898437499999986
-                ],
-                "tasks_per_hour": 232.7890810835777,
-                "tasks_per_hour_ci": [
-                  143.3407088456919,
-                  352.23709512087447
-                ],
-                "hold": 16911,
-                "skipped": 1050,
-                "max_arrival": 24,
-                "cell": "i433e/formal-R4-E16-ms300",
-                "delta_vs_1": -0.4375,
-                "delta_ci": [
-                  -0.5520833333333334,
-                  -0.3125
-                ],
-                "pairs": 96
-              }
-            ],
-            "memory_limit": null
-          }
-        ]
-      },
-      // END SYNCED RESEARCH DATA
-      assets: {
-        teaser: 'static/robots16-wallclock.mp4', cover: 'static/robots16-cover.png',
-        anomaly: 'static/xwam-anomaly-en.mp4', anomalyCover: 'static/anomaly-cover.png'
-      }
-    };
-  </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <title>FIT: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies</title>
+  <meta name="description" content="Asynchronous inference can make robot policies fail, and faster inference can make it worse. FIT corrects the start-point mismatch of each new action chunk and lets one synchronous success curve choose the execution length, without retraining.">
+  <meta property="og:title" content="FIT: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies">
+  <meta property="og:description" content="Correct the hand-over, then let one synchronous curve choose the execution length. Six policies, LIBERO-10, RoboCasa and a real UR7e arm.">
+  <meta property="og:image" content="https://still-tech.github.io/fit/static/img/fig-method.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f6f1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23d9731f'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
   <link rel="stylesheet" href="static/style.css">
-  <script src="static/site.js" defer></script>
+  <script defer src="static/site.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#tldr">Skip to the research</a>
-  <nav class="page-nav" aria-label="Page navigation">
-    <div class="nav-inner">
-      <a class="nav-name" href="#top">FIT</a>
-      <div class="nav-links"><a href="#why">Why it happens</a><a href="#method">Method</a><a href="#deployment">Deployment</a></div>
-      <span class="nav-paper">Paper <span class="coming-soon">soon</span></span>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">FIT<span>.</span></a>
+    <nav class="topnav">
+      <a href="#problem">Problem</a>
+      <a href="#method">Method</a>
+      <a href="#law">Finding</a>
+      <a href="#results">Results</a>
+      <a href="#rollouts">Rollouts</a>
+      <a href="#serving">Serving</a>
+      <a href="#real">Real robot</a>
+      <a href="#video">Video</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="eyebrow">Asynchronous inference for robot policies</div>
+    <h1 class="title"><span class="fit">FIT</span>: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies</h1>
+    <div class="rule"></div>
+    <div class="authors">
+      <span class="au">Han Liu<sup>1*</sup></span>
+      <span class="au">Zesen Zhao<sup>2*</sup></span>
+      <span class="au">Boyuan Zheng<sup>2</sup></span>
+      <span class="au">Hui Shen<sup>2</sup></span>
+      <span class="au">Joyce Chai<sup>2</sup></span>
+      <span class="au">Z. Morley Mao<sup>3</sup></span>
     </div>
-  </nav>
-  <main id="top">
-    <header class="hero project-hero">
-      <div class="hero-body container page-width has-text-centered">
-        <p class="eyebrow">Asynchronous robot policy deployment</p>
-        <h1 class="title publication-title" id="paper-title">FIT: Fitting Execution Length to Inference Time for Asynchronous Robot Policies</h1>
-        <p class="authors" id="authors">Authors TBD</p>
-        <div class="publication-links" aria-label="Project resources">
-          <button class="button is-dark is-rounded" type="button" disabled>Paper <span class="coming-soon">coming soon</span></button>
-          <a class="button is-rounded" href="#teaser"><span aria-hidden="true">▷</span> Video</a>
-          <button class="button is-rounded code-button" type="button" disabled>Code <span class="coming-soon">coming soon</span></button>
-          <a class="button is-rounded" href="#bibtex"><span aria-hidden="true">{ }</span> BibTeX</a>
-        </div>
-      </div>
-    </header>
+    <div class="affils">
+      <span><sup>1</sup>Independent Researcher, Singapore</span>
+      <span><sup>2</sup>University of Michigan</span>
+      <span><sup>3</sup>University of Southern California</span>
+    </div>
+    <div class="equal">* Equal contribution</div>
 
-    <section class="section teaser-section" id="teaser" aria-label="Sixteen robots sharing one GPU">
-      <div class="container page-width">
-        <figure>
-          <div class="video-frame teaser-frame"><video id="teaser-video" width="1280" height="1040" data-asset-src="teaser" data-asset-poster="cover" autoplay muted loop playsinline controls preload="metadata" aria-label="Wall-clock aligned replay of sixteen simulated robots sharing one GPU"></video></div>
-          <figcaption class="teaser-caption" id="teaser-caption"></figcaption>
-          <p class="caption-detail">Simulation in RoboCasa with X-WAM. Replayed from logged actions, aligned to the recorded wall clock. Failures remain visible. The labelled dissolve at the end returns to the opening frame.</p>
+    <div class="buttons">
+      <span class="btn soon" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        Paper <span class="tag">soon</span></span>
+      <span class="btn soon" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9l-2 3 2 3M16 9l2 3-2 3M13 8l-2 8"/></svg>
+        arXiv <span class="tag">soon</span></span>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        Video</a>
+      <span class="btn soon" title="Coming soon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        Code <span class="tag">soon</span></span>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
+        BibTeX</a>
+    </div>
+
+    <figure class="hero-media media reveal">
+      <video data-auto muted loop playsinline preload="metadata" poster="static/img/xwam-anomaly.jpg">
+        <source src="static/video/xwam-anomaly.mp4" type="video/mp4">
+      </video>
+      <figcaption class="cap"><b>Faster inference, lower success.</b> The same world action model (X-WAM) on a RoboCasa button task, same initial state. Speeding inference up from 479&nbsp;ms to 26&nbsp;ms while still executing 16 steps per chunk makes the robot miss the button. Waiting, or executing 24 steps per chunk as FIT selects, restores success. Example episode.</figcaption>
+    </figure>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat"><div class="num">85%</div><div class="lbl">smaller per-delay-step slope of the success gap to the synchronous curve, across six policies</div></div>
+    <div class="stat"><div class="num">+6.3 <small>pp</small></div><div class="lbl">success for a world action model on RoboCasa, with 21% fewer inference calls</div></div>
+    <div class="stat"><div class="num">2&times;</div><div class="lbl">robots served per GPU, and 2.5&times; successful tasks per GPU-hour</div></div>
+    <div class="stat"><div class="num">62.2%</div><div class="lbl">real-robot success on a UR7e arm, vs. 54.4% official default and 42.2% TE</div></div>
+  </div>
+
+  <!-- ================= ABSTRACT ================= -->
+  <section id="abstract">
+    <div class="narrow abstract reveal">
+      <div class="kicker">Abstract</div>
+      <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a <strong>start-point mismatch</strong>: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our <strong>prefix correction</strong> adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps.</p>
+      <p>FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
+    </div>
+  </section>
+
+  <!-- ================= PROBLEM ================= -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">The problem</div>
+        <h2>Overlapping inference with execution should be free. It is not.</h2>
+        <p class="lead">An asynchronous robot keeps moving while the policy computes its next action chunk. When the chunk arrives \(d\) steps later, the robot skips the first \(d\) actions and executes the next \(E\). In practice this loses success, and making inference faster can lose more: on RoboCasa button tasks, a world action model drops from <strong>91.7%</strong> to <strong>58.3%</strong> when its inference gets faster at a fixed execution length.</p>
+      </div>
+      <figure class="media light pad reveal" style="margin-top:30px">
+        <img src="static/img/fig-faster.png" alt="Success versus window end d+E on latency-sensitive RoboCasa tasks, one TurnOffMicrowave rollout, and per-policy success under slower and faster inference." loading="lazy">
+        <figcaption class="cap below"><b>Faster inference calls for longer execution.</b> (a) On three latency-sensitive RoboCasa tasks (60 episodes per point), success depends on the window end \(d+E\): faster inference at fixed \(E=16\) moves the window end down the synchronous curve, and FIT’s longer \(E=24\) moves it back. (b) One TurnOffMicrowave rollout: with faster inference the gripper keeps pressing without releasing. (c) LIBERO-10 at fixed \(E\) without correction; markers show per-task change.</figcaption>
+      </figure>
+
+      <div class="split" style="margin-top:72px">
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/act-overlay.jpg">
+            <source src="static/video/act-overlay.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap">ACT on LIBERO-10 with an injected 8-step delay, \(E=16\). Blue: the path planned by the new chunk. Orange: the path the robot executes. Left, no correction; right, FIT. Example episode, real time.</figcaption>
         </figure>
-      </div>
-    </section>
-
-    <section class="section" id="tldr">
-      <div class="container page-width">
-        <h2 class="title section-title">TL;DR</h2>
-        <ol class="takeaways" id="takeaways"></ol>
-      </div>
-    </section>
-
-    <section class="section soft-section" id="anomaly">
-      <div class="container page-width">
-        <p class="eyebrow">The deployment surprise</p>
-        <h2 class="title section-title">Faster model, worse robot</h2>
-        <p class="section-intro">The same execution length can give a very different result when inference gets faster.</p>
-        <figure>
-          <div class="video-frame"><video width="1920" height="1080" data-asset-src="anomaly" data-asset-poster="anomalyCover" controls muted loop playsinline preload="none" aria-label="Four matched replays showing slow, fast, delayed fast, and rematched fast X-WAM"></video></div>
-          <figcaption>Same button task and initial state. The fast model fails; waiting or matching the execution length restores success. This is an illustrative episode. Rates below come from the full button-task panel.</figcaption>
-        </figure>
-        <div class="stat-grid" id="anomaly-stats" aria-label="Button-task success rates"></div>
-      </div>
-    </section>
-
-    <section class="section" id="why">
-      <div class="container page-width">
-        <p class="eyebrow">Try the execution window</p>
-        <h2 class="title section-title">Why: latency moves the executed window</h2>
-        <p class="section-intro" id="window-intro"></p>
-        <div class="window-demo">
-          <svg id="window-svg" viewBox="0 0 880 205" role="img" aria-labelledby="window-title window-desc">
-            <title id="window-title">Which part of an action plan does the robot execute?</title>
-            <desc id="window-desc">Adjust inference delay and execution length to move the executed window. A window past the end of the plan means the robot must wait.</desc>
-            <defs><pattern id="overrun-pattern" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2-2M0 8L8 0M6 10L10 6" stroke="#d24b40" stroke-width="2"/></pattern></defs>
-            <g id="plan-cells"></g><g id="window-overlay"></g>
-          </svg>
-          <div class="slider-grid">
-            <div><label for="delay">Inference delay <i>d</i> <output id="delay-value" for="delay"></output></label><input id="delay" type="range" step="1"></div>
-            <div><label for="execution">Execution length <i>E</i> <output id="execution-value" for="execution"></output></label><input id="execution" type="range" step="1"></div>
+        <div class="text reveal">
+          <div class="kicker">Why</div>
+          <h3>The new chunk starts from a point the robot never reached</h3>
+          <p>The policy plans the new chunk from the observation it received at request time, as if the skipped prefix would be executed. Meanwhile the robot follows the old chunk. Under incremental control, the difference becomes a position offset that persists for the rest of the chunk.</p>
+          <div class="mini-stats">
+            <div class="mini"><div class="num">4.0 → 1.1 cm</div><div class="lbl">mean offset between planned and executed paths in this episode</div></div>
+            <div class="mini"><div class="num">13.0 pp</div><div class="lbl">gap closed by the correction for a world action model at matched window end</div></div>
           </div>
-          <p class="window-result" id="window-result" role="status" aria-live="polite"></p>
         </div>
-        <p class="caption-detail">A new plan is based on an earlier observation. Latency decides where execution starts; execution length decides where it ends. This diagram shows the window mechanism.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section soft-section" id="method">
-      <div class="container page-width">
-        <p class="eyebrow">FIT: a training-free planner</p>
-        <h2 class="title section-title">Method</h2>
-        <p class="section-intro">Measure a little. Choose how long to execute.</p>
-        <div class="method-steps">
-          <article class="step-card"><h3>Measure the synchronous curve <i>S(n)</i></h3><svg id="sync-curve" viewBox="0 0 270 140" role="img" aria-label="Synchronous success as the execution length increases"></svg><p>cheap: no asynchronous runs</p></article>
-          <article class="step-card"><h3>One asynchronous calibration run</h3><div class="kappa-value" id="kappa-value"></div><p>cost of acting on stale observations</p></article>
-          <article class="step-card"><h3>Score every <i>(d, E)</i> and choose</h3><div class="score-formula" role="math">Q(d, E) = S(d + E)<br>− κ · d · (d + E)</div><div class="planner-outputs"><span>execution length <b>E(d)</b></span><span>latency budget <b>d*</b></span></div></article>
+  <!-- ================= METHOD ================= -->
+  <section id="method">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">Method</div>
+        <h2>Correct the hand-over, then let one synchronous curve choose the length</h2>
+        <p class="lead">FIT has an online part and an offline part. Neither retrains the policy or adds inference calls, and both apply after generation, so FIT also works with single-pass policies such as ACT.</p>
+      </div>
+      <figure class="media light pad reveal" style="margin-top:30px">
+        <img src="static/img/fig-method.png" alt="FIT overview: offline planning from a synchronous test, deployment lookup of E(d), and online prefix correction in the asynchronous executor." loading="lazy">
+        <figcaption class="cap below"><b>FIT plans the execution length offline and corrects each chunk online.</b> Bottom: schematic trajectories under synchronous execution, uncorrected asynchronous execution, and FIT.</figcaption>
+      </figure>
+      <div class="two">
+        <div class="card reveal">
+          <div class="step">Online · prefix correction</div>
+          <h3>Add half of the prefix discrepancy to the first executed action</h3>
+          <p>When chunk \(k\) arrives, compare the actions it assumed for the skipped prefix with the commands the robot actually issued during inference:</p>
+          <div class="eq">\[ D_k=\sum_{j&lt;d}\big(\hat a_j-u_j\big),\qquad \hat a_d \leftarrow \hat a_d+\lambda D_k,\quad \lambda=\tfrac12 . \]</div>
+          <p>The half gain follows from the hand-over recursion. Policy inputs and sampling are unchanged.</p>
         </div>
-        <figure class="planner-panel" id="planner-panel">
-          <div class="component-heading"><h3>Try FIT</h3><span>Predicted success for each execution length</span></div>
-          <div class="planner-control"><label for="planner-delay">Inference delay <i>d</i></label><output id="planner-delay-value" for="planner-delay"></output><input type="range" id="planner-delay"><div class="range-ticks" id="planner-ticks"></div></div>
-          <div class="chart-axis-title">Predicted Q(d, E) (%)</div>
-          <div class="score-chart"><div class="score-y-axis" id="score-y-axis"></div><div class="score-bars" id="score-bars" role="img" aria-label="Predicted scores and measured blind-test success"></div></div>
-          <p class="chart-axis-bottom">Execution length E (steps)</p>
-          <div class="chart-legend"><span><i class="legend-bar"></i>point score</span><span><i class="legend-bar chosen"></i>FIT's choice</span><span><i class="legend-dot measured"></i>measured in the blind test</span></div>
-          <p class="planner-selection" id="planner-selection" aria-live="polite"></p>
-          <figcaption id="planner-caption"></figcaption>
+        <div class="card reveal">
+          <div class="step">Offline · execution length</div>
+          <h3>Pick the longest near-optimal \(E\) from one synchronous curve</h3>
+          <p>Measure synchronous success \(S(n)\) once. After correction, asynchronous success follows it at the window end, so for each delay \(d\):</p>
+          <div class="eq">\[ A(d,E)\approx S(d+E),\qquad E(d)=\max\{E:\ \hat S(d+E)\ \ge\ \text{best}-1\,\mathrm{SE}\},\ \ d\le E\le H-d . \]</div>
+          <p>A latency profile of the target GPU gives \(d\); FIT looks up \(E(d)\). The paper proves a success-loss bound for this rule under bounded prediction error.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LAW ================= -->
+  <section id="law">
+    <div class="wrap">
+      <div class="split">
+        <figure class="media light pad reveal">
+          <img src="static/img/fig-law.png" alt="Success minus S(d+E) versus delay for uncorrected and corrected runs, and measured versus predicted success." loading="lazy">
         </figure>
-      </div>
-    </section>
-
-    <section class="section" id="selection">
-      <div class="container page-width">
-        <p class="eyebrow">Choices made before the test</p>
-        <h2 class="title section-title">Does it pick well?</h2>
-        <figure>
-          <div class="validation-grid">
-            <div class="heatmap-panel"><h3>Blind-test success</h3><p class="chart-axis-title">Execution length E (steps)</p><div id="blind-heatmap" class="native-heatmap" role="table" aria-label="Blind-test success by execution length and inference delay"></div><p class="chart-axis-bottom">Inference delay d · steps / milliseconds</p><div class="chart-legend"><span class="legend-chip"><i class="legend-circle"></i>preselected E</span><span class="legend-chip"><i class="legend-square"></i>best measured E</span></div></div>
-            <div class="validation-stats"><article class="result-card"><strong id="regret-value"></strong><span id="regret-interval"></span><p>preselected E vs. best measured E</p></article><article class="result-card"><strong id="budget-value"></strong><span>latency budget</span><p>predicted = measured</p></article></div>
+        <div class="text reveal">
+          <div class="kicker">Finding</div>
+          <h2>Delay acts like executing \(d\) more actions per chunk</h2>
+          <p>After correction, asynchronous success at \((d,E)\) matches synchronous success at window end \(d+E\), across six policies. A synchronous curve measured once predicts operating points not yet run.</p>
+          <div class="mini-stats">
+            <div class="mini"><div class="num">−1.76 → −0.27</div><div class="lbl">pp per delay step: slope of the gap to \(S(d+E)\), uncorrected vs. corrected (85% smaller)</div></div>
+            <div class="mini"><div class="num">4.0 pp</div><div class="lbl">RMSE on 20 operating points run after their curves (vs. 8.8 for \(S(E)\))</div></div>
           </div>
-          <figcaption id="blind-caption"></figcaption>
+          <p style="margin-top:18px;font-size:15px;color:var(--muted)">All 33 corrected operating points lie within 1.96 standard errors of \(S(d+E)\). While the best window end remains feasible, every step saved in inference calls for one more step of execution.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">Results</div>
+        <h2>Six policies, one rule</h2>
+        <p class="lead">Action-chunking Transformers, vision–language–action models, and world action models on LIBERO-10 and RoboCasa. Each point is one method, averaged over delays. FIT dominates the shaded region: no method there is both more successful and cheaper.</p>
+      </div>
+      <div class="reveal">
+        <div class="tabs" id="res-tabs" role="tablist"></div>
+        <div class="explorer">
+          <div class="media chart-card">
+            <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
+            <div class="legend">
+              <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
+              <span><i style="background:#2f6fd6"></i>Official default</span>
+              <span><i style="background:#8a8f98"></i>Prior methods</span>
+              <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
+            </div>
+          </div>
+          <div class="card summary-card">
+            <div class="kicker" id="sum-policy" style="margin-bottom:16px"></div>
+            <div class="row">
+              <div><div class="big" id="sum-ds"></div><div class="sub">success vs. official default</div></div>
+              <div><div class="big" id="sum-dc"></div><div class="sub">equivalent inference calls</div></div>
+            </div>
+            <p id="sum-text"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="res" id="res-table"></table>
+        </div>
+        <p class="table-note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution; n/a: not applicable. TE: temporal ensembling; RTC: real-time chunking.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROLLOUTS ================= -->
+  <section id="rollouts">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">Simulation rollouts</div>
+        <h2>Fewer calls, fewer failures</h2>
+        <p class="lead">Example episodes across benchmarks. Success rates are reported in the paper.</p>
+      </div>
+      <div class="gallery">
+        <figure class="media span2 reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg">
+            <source src="static/video/act-libero.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">LIBERO-10</span><b>ACT with an 8-step delay.</b> Naive asynchronous execution and temporal ensembling fail on this task; FIT completes it in 12.0&nbsp;s, faster than synchronous execution (15.8&nbsp;s). 2&times; speed.</figcaption>
         </figure>
-        <figure class="family-panel">
-          <div class="component-heading"><h3>Across five policy families</h3><span>Success after acceleration</span></div>
-          <div class="chart-legend"><span><i class="legend-dot source"></i>keep source E</span><span><i class="legend-dot chosen"></i>FIT's E</span></div>
-          <div id="family-rows"></div><p class="family-summary" id="family-summary"></p><figcaption id="families-caption"></figcaption>
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-kettle.jpg">
+            <source src="static/video/rc365-kettle.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">RoboCasa365</span><b>π0.5, 150&nbsp;ms delay.</b> FIT executes long chunks (\(E=27\)) and turns on the kettle with 6 model calls. 2&times; speed.</figcaption>
+        </figure>
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-microwave.jpg">
+            <source src="static/video/rc365-microwave.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">RoboCasa365</span><b>π0.5, 150&nbsp;ms delay.</b> The official default (\(E=5\)) makes 90 model calls and hits the time limit; FIT (\(E=27\)) succeeds with 5. 2&times; speed.</figcaption>
+        </figure>
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal4.jpg">
+            <source src="static/video/dyn-goal4.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">LIBERO-Dynamic</span><b>Objects keep moving.</b> π0.5 with FIT places the bowl on the cabinet, while the official default keeps retrying at the cabinet edge. 2&times; speed.</figcaption>
+        </figure>
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal5.jpg">
+            <source src="static/video/dyn-goal5.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">LIBERO-Dynamic</span><b>Objects move at 6&nbsp;cm/s.</b> Pushing the plate to the front of the stove: the official default makes 120 model calls and hits the time limit; FIT succeeds with 15. 2&times; speed.</figcaption>
+        </figure>
+        <figure class="media span2 reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/act-moving.jpg">
+            <source src="static/video/act-moving.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="chip">Moving target</span><b>Object moving at 2&nbsp;cm/s.</b> ACT with prefix correction completes the task; uncorrected asynchronous execution does not. Left: synchronous reference.</figcaption>
         </figure>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section soft-section" id="deployment">
-      <div class="container page-width">
-        <p class="eyebrow">From execution length to capacity</p>
-        <h2 class="title section-title">Deployment: one GPU, many robots; slower devices, fewer</h2>
-        <p class="section-intro">Longer execution means fewer calls per robot. The same GPU can serve more robots.</p>
-        <figure class="deployment-panel">
-          <svg class="icon-defs" width="0" height="0" aria-hidden="true"><defs><symbol id="robot-arm" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 35H25L23 31H9Z M16 31L12 23L23 14L12 7L7 10L19 17L9 23L13 31 M23 14L29 20L32 17 M29 20L28 24L33 26 M32 17L36 19L34 24"/><circle cx="12" cy="7" r="2.3"/><circle cx="23" cy="14" r="2.3"/><circle cx="12" cy="23" r="2.3"/></g></symbol></defs></svg>
-          <div class="chart-legend deployment-legend"><span id="kept-legend"></span><span><i class="legend-line dashed"></i>no wait</span><span><i class="legend-dot open"></i>one robot</span><span><i class="legend-dot chosen"></i>largest no-wait run</span></div>
-          <div id="device-rows"></div><figcaption id="deployment-caption"></figcaption>
+  <!-- ================= SERVING ================= -->
+  <section id="serving">
+    <div class="wrap">
+      <div class="split">
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg">
+            <source src="static/video/robots16.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><b>One GPU, sixteen robots.</b> An accelerated world action model serving 16 RoboCasa robots at 20&nbsp;Hz with FIT.</figcaption>
         </figure>
-        <details class="numbers-disclosure"><summary>Show numbers</summary>
-        <table class="table is-fullwidth deployment-table">
-          <caption>Current measured capacity. Each comparison uses the same service latency and execution length.</caption>
-          <thead><tr><th scope="col">Service / run</th><th scope="col">Robots that never wait</th><th scope="col">Robots with success kept</th><th scope="col">Δ vs one robot<br><span class="table-subhead">at the largest no-wait run</span></th></tr></thead>
-          <tbody id="deployment-rows"></tbody>
-        </table></details>
-        <p class="caption-detail" id="success-definition"></p>
-        <p class="deployment-highlight" id="throughput"></p>
+        <div class="text reveal">
+          <div class="kicker">Serving</div>
+          <h2>The same curve sizes the fleet</h2>
+          <p>Robots sharing a GPU must each execute long enough for the GPU to serve the others. Because delay acts like a longer window, the synchronous curve and one latency measurement bound how many robots a GPU can serve, and, conversely, the inference latency a target fleet requires.</p>
+          <div class="mini-stats">
+            <div class="mini"><div class="num">2&times;</div><div class="lbl">robots per GPU vs. the official default</div></div>
+            <div class="mini"><div class="num">2.5&times;</div><div class="lbl">successful tasks per GPU-hour</div></div>
+          </div>
+        </div>
       </div>
-    </section>
+      <figure class="media light pad reveal" style="margin-top:28px;max-width:860px;margin-left:auto;margin-right:auto">
+        <img src="static/img/fig-robots.png" alt="Successful tasks per GPU-hour versus robots per GPU, and robots supported versus request time." loading="lazy">
+        <figcaption class="cap below"><b>FIT serves more robots per GPU.</b> (a) Successful tasks per GPU-hour; labels: success (%). (b) Robots supported versus request time. Hollow markers include brief waits.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-    <section class="section" id="compute">
-      <div class="container page-width">
-        <p class="eyebrow">Spend less on inference</p>
-        <h2 class="title section-title">Compute vs tuned temporal ensembling</h2>
-        <p class="section-intro">On the X-WAM test block, matching execution length keeps success while reducing inference cost.</p>
-        <div class="compute-stats"><div><strong id="te-delta"></strong><span>success difference vs tuned temporal ensembling</span></div><div><strong id="te-saving"></strong><span>less inference GPU time per episode</span></div></div>
+  <!-- ================= REAL ================= -->
+  <section id="real">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">Real robot</div>
+        <h2>On a UR7e arm, FIT succeeds more often and finishes sooner</h2>
+        <p class="lead">ACT on a UR7e arm with a DH AG95 gripper at 20&nbsp;Hz, with an inference delay of \(d=8\) steps. The official default executes \(E=24\); FIT selects \(E=16\) from ACT’s synchronous curve in simulation. Three tasks, 30 trials per task and method.</p>
       </div>
-    </section>
+      <figure class="media reveal" style="margin-top:28px">
+        <video data-auto muted loop playsinline preload="none" poster="static/img/real-robot.jpg">
+          <source src="static/video/real-robot.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><b>Bread → bowl, button → return, paper cup → stack.</b> Rows: official default, TE, FIT; each panel shows third-person and wrist views with end-effector speed. Labels mark when each episode ends. Real time.</figcaption>
+      </figure>
+      <div class="split" style="margin-top:28px;align-items:start">
+        <div class="table-wrap reveal" style="margin-top:0">
+          <table class="real">
+            <thead>
+              <tr><th></th><th colspan="2">Bread</th><th colspan="2">Button</th><th colspan="2">Cup</th><th colspan="2">Overall</th></tr>
+              <tr><th>Method</th><th>Succ.</th><th>Time</th><th>Succ.</th><th>Time</th><th>Succ.</th><th>Time</th><th>Succ.</th><th>Time</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Official default</td><td>12</td><td>45.2</td><td class="b">20</td><td>32.7</td><td>17</td><td>49.2</td><td>54.4</td><td>42.4</td></tr>
+              <tr><td>TE</td><td>11</td><td>51.3</td><td>10</td><td>41.1</td><td>17</td><td>55.6</td><td>42.2</td><td>49.3</td></tr>
+              <tr class="fit"><td>FIT</td><td class="b">17</td><td class="b">37.3</td><td class="b">20</td><td class="b">27.5</td><td class="b">19</td><td class="b">41.7</td><td class="b">62.2</td><td class="b">35.5</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note" style="padding:0 18px 14px">Successes out of 30 trials and mean wall-clock time (s) per task, timeouts counted as 60&nbsp;s. Overall: success (%) and mean time over 90 trials.</p>
+        </div>
+        <figure class="media light pad reveal">
+          <img src="static/img/fig-real.png" alt="End-effector speed over time for ACT official default, TE and FIT in one bread placement trial." loading="lazy">
+          <figcaption class="cap below">One bread trial: FIT finishes in 37.2&nbsp;s; the official default takes 43.9&nbsp;s; TE times out.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-    <section class="section limitations-section" id="limitations">
-      <div class="container page-width">
-        <h2 class="title section-title">Limitations</h2>
-        <ul id="limitations-list" class="limitations"></ul>
+  <!-- ================= VIDEO ================= -->
+  <section id="video">
+    <div class="wrap">
+      <div class="narrow reveal">
+        <div class="kicker">Video</div>
+        <h2>Three-minute overview</h2>
       </div>
-    </section>
+      <figure class="media reveal" style="margin-top:22px">
+        <video controls playsinline preload="none" poster="static/img/fit-video.jpg">
+          <source src="static/video/fit-video.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </div>
+  </section>
 
-    <section class="section" id="bibtex">
-      <div class="container page-width">
-        <div class="citation-heading"><h2 class="title section-title">BibTeX</h2><button class="button is-small is-rounded" type="button" id="copy-bibtex">Copy BibTeX</button></div>
-        <pre class="citation"><code id="bibtex-code"></code></pre>
-        <p class="caption-detail" id="copy-status" role="status" aria-live="polite">Author details will be added with the paper.</p>
+  <!-- ================= BIBTEX ================= -->
+  <section id="bibtex">
+    <div class="narrow reveal">
+      <div class="kicker">Citation</div>
+      <h2>BibTeX</h2>
+      <div class="bib">
+        <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@article{liu2026fit,
+  title   = {Fitting Execution Length to Inference Time
+             for Asynchronous Visuomotor Policies},
+  author  = {Liu, Han and Zhao, Zesen and Zheng, Boyuan and
+             Shen, Hui and Chai, Joyce and Mao, Z. Morley},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
       </div>
-    </section>
-  </main>
-  <footer class="footer page-footer"><div class="container page-width">Layout inspired by the <a href="https://eliahuhorwitz.github.io/Academic-project-page-template/">Academic Project Page Template</a> and <a href="https://nerfies.github.io/">Nerfies</a>.</div></footer>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>FIT · Fitting Execution Length to Inference Time</span>
+  <span>All clips are example episodes; success rates are reported in the paper.</span>
+</footer>
+
 </body>
 </html>

@@ -1,7 +1,7 @@
-# FIT: Fitting Execution Length to Inference Time for Asynchronous Robot Policies
+# FIT: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies
 
 Project page: https://still-tech.github.io/fit/
 
-Authors and paper link coming soon.
+Han Liu\*, Zesen Zhao\*, Boyuan Zheng, Hui Shen, Joyce Chai, Z. Morley Mao (\* equal contribution)
 
-Layout inspired by the Academic Project Page Template and Nerfies.
+Paper and code coming soon.
