@@ -147,17 +147,15 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = g;
 
-    // summary
+    // one-line note
     const def = METHODS[0].v[idx];
     const f = METHODS.find((mm) => mm.kind === 'fit').v[idx];
     const ds = f[0] - def[0];
     const dc = (f[1] - def[1]) / def[1] * 100;
-    const P = POLICIES[idx];
-    const el = (id) => document.getElementById(id);
-    el('sum-policy').textContent = `${P.name} · ${P.bench}`;
-    el('sum-ds').innerHTML = `${ds >= 0 ? '+' : '−'}${Math.abs(ds).toFixed(1)}<span class="unit"> pp</span>`;
-    el('sum-dc').innerHTML = `${dc >= 0 ? '+' : '−'}${Math.abs(dc).toFixed(0)}<span class="unit">%</span>`;
-    el('sum-text').innerHTML = NOTES[P.key];
+    const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+    document.getElementById('res-note').innerHTML =
+      `<b>${POLICIES[idx].name}:</b> FIT vs. official default <span class="pill">${sgn(ds, 1)} pp success</span><span class="pill">${sgn(dc, 0)}% calls</span>` +
+      (NOTES[POLICIES[idx].key] ? ` <span class="why">${NOTES[POLICIES[idx].key]}</span>` : '');
 
     document.querySelectorAll('#res-table [data-col]').forEach((c) => {
       c.classList.toggle('col-on', +c.dataset.col === idx);
@@ -165,12 +163,8 @@
   }
 
   const NOTES = {
-    xwam: 'FIT raises the world action model’s success by 6.3 points over the official default while using 21% fewer inference calls.',
-    cosmos: 'FIT reaches the highest success (97.2%) with the fewest equivalent calls.',
-    groot: 'FIT reaches the highest success (72.8%) with the fewest equivalent calls.',
-    pi05: 'π0.5’s synchronous curve is flat at long windows, so FIT executes longer chunks: equivalent calls fall by 38%.',
-    smol: 'SmolVLA’s synchronous curve is flat at long windows; FIT cuts equivalent calls by 82%. Its success is below TE and RTC.',
-    act: 'ACT’s synchronous curve peaks below its default window end, so FIT shortens execution: +21.5 points, with more calls.'
+    smol: 'Flat curve: FIT saves calls; TE and RTC reach higher success.',
+    act: 'Curve peaks early: FIT shortens execution.'
   };
 
   function initExplorer() {
