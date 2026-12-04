@@ -4,4 +4,4 @@ Project page: https://still-tech.github.io/fit/
 
 Han Liu\*, Zesen Zhao\*, Boyuan Zheng, Hui Shen, Joyce Chai, Z. Morley Mao (\* equal contribution)
 
-Paper and code coming soon.
+Code: https://github.com/Detachm/fit-async · Paper coming soon.
