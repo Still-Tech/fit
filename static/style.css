@@ -331,3 +331,23 @@ figure { margin: 0; }
 .code-grid > * { min-width: 0; }
 .code-grid h2 { font-size: 26px; }
 @media (max-width: 980px) { .res-grid, .code-grid { grid-template-columns: 1fr; } }
+
+/* ---------- fluid wide layout (v4): fill wide screens ---------- */
+:root { --wide: min(1720px, 94vw); }
+.hero { max-width: var(--wide); }
+.hero h1 { max-width: 1200px; }
+.tldr { max-width: 900px; font-size: 21px; }
+.hero-media { max-width: min(1500px, 100%); }
+.stats { max-width: min(1500px, 100%); }
+.schematic { max-width: none; }
+.why-video { max-width: 1280px; }
+#real figure.media { max-width: 1500px; margin-left: auto; margin-right: auto; }
+.compare { max-width: 1500px; margin-left: auto; margin-right: auto; }
+.compare .cmp { flex: 1 1 0; padding: 18px 26px; }
+.cmp .val { font-size: 38px; }
+#video figure.media { max-width: 1320px; margin-left: auto; margin-right: auto; }
+.res-grid { grid-template-columns: 1.7fr 1fr; }
+@media (min-width: 1600px) { body { font-size: 17.5px; } h2 { font-size: 40px; } }
+@media (max-width: 680px) { .compare .cmp { flex: 1 1 30%; padding: 12px; } .cmp .val { font-size: 24px; } }
+#res-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+.res-why { margin-top: 0; }
