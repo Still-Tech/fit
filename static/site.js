@@ -175,7 +175,7 @@
     }).join('');
     list.querySelectorAll('.res-row').forEach((r) => { const i = document.createElement('i'); i.className = 'bar'; r.appendChild(i); });
     // auto-advance through the six policies while the chart is on screen; a click restarts the clock
-    const DWELL = 4200;
+    const DWELL = 2800;
     let cur = 0, t0 = performance.now(), visible = false, hover = false;
     const box = list.closest('.row') || list;
     const show = (i) => {
