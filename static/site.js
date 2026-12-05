@@ -104,7 +104,6 @@
     g += `<text class="axis-title" transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">success (%) ↑</text>`;
     // dominated region of FIT: at least as many calls and no higher success
     const fit = pts.find((p) => p.m.kind === 'fit');
-    g += `<rect x="${X(fit.v[1])}" y="${Y(fit.v[0])}" width="${W - m.r - X(fit.v[1])}" height="${H - m.b - Y(fit.v[0])}" fill="#d9731f" opacity=".08"/>`;
     g += `<line x1="${X(fit.v[1])}" x2="${W - m.r}" y1="${Y(fit.v[0])}" y2="${Y(fit.v[0])}" stroke="#d9731f" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
     g += `<line x1="${X(fit.v[1])}" x2="${X(fit.v[1])}" y1="${Y(fit.v[0])}" y2="${H - m.b}" stroke="#d9731f" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
     // points
@@ -215,6 +214,7 @@
     let last = null;
     secs.forEach((s) => { if (hrefs.has(s.id)) last = s.id; owner[s.id] = last; });
     const onScroll = () => {
+      if (!bar) return;
       bar.classList.toggle('scrolled', window.scrollY > 8);
       let cur = null;
       const line = Math.min(window.innerHeight * 0.4, 320);

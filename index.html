@@ -4,355 +4,234 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FIT: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies</title>
-  <meta name="description" content="Asynchronous inference loses success because each new action chunk starts from a point the robot never reached. FIT corrects the hand-over and picks the execution length from one synchronous success curve, without retraining.">
+  <meta name="description" content="FIT corrects the hand-over between action chunks and picks the execution length from one synchronous success curve, without retraining.">
   <meta property="og:title" content="FIT: Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies">
-  <meta property="og:description" content="Fix the hand-over, then let one synchronous curve choose the execution length. Six policies, LIBERO-10, RoboCasa and a real UR7e arm.">
+  <meta property="og:description" content="FIT corrects the hand-over between action chunks and picks the execution length from one synchronous success curve, without retraining.">
   <meta property="og:image" content="https://still-tech.github.io/fit/static/img/fig-schematic.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f6f6f1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23d9731f'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23363636'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=9">
-  <script defer src="static/site.js?v=9"></script>
+  <link rel="stylesheet" href="static/style.css?v=10">
+  <script defer src="static/site.js?v=10"></script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#top">FIT<span>.</span></a>
-    <nav class="topnav">
-      <a href="#demos">Demos</a>
-      <a href="#why">Why it fails</a>
-      <a href="#method">Method</a>
-      <a href="#results">Results</a>
-      <a href="#real">Real robot</a>
-      <a href="#video">Video &amp; code</a>
-    </nav>
+<header class="hero">
+  <h1 class="title">FIT: Fitting Execution Length to Inference Time<br class="br-wide"> for Asynchronous Visuomotor Policies</h1>
+  <div class="authors">
+    <span>Han Liu<sup>1*</sup></span>
+    <span>Zesen Zhao<sup>2*</sup></span>
+    <span>Boyuan Zheng<sup>2</sup></span>
+    <span>Hui Shen<sup>2</sup></span>
+    <span>Joyce Chai<sup>2</sup></span>
+    <span>Z. Morley Mao<sup>3</sup></span>
+  </div>
+  <div class="affils">
+    <span><sup>1</sup>Independent Researcher, Singapore</span>
+    <span><sup>2</sup>University of Michigan</span>
+    <span><sup>3</sup>University of Southern California</span>
+  </div>
+  <div class="equal"><sup>*</sup>Equal contribution</div>
+
+  <div class="links">
+    <span class="btn disabled" title="Coming soon">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5z"/></svg>Paper</span>
+    <span class="btn disabled" title="Coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>arXiv</span>
+    <a class="btn" href="https://github.com/Detachm/fit-async">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
+    <a class="btn" href="#video">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>Video</a>
+    <a class="btn" href="#bibtex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg>BibTeX</a>
   </div>
 </header>
 
-<main id="top">
+<main>
 
-  <!-- ================= HERO ================= -->
-  <div class="hero">
-    <h1 class="title"><span class="fit">FIT</span>: Fitting Execution Length to Inference Time<br class="br-wide"> for Asynchronous Visuomotor Policies</h1>
-    <div class="rule"></div>
-    <div class="authors">
-      <span class="au">Han Liu<sup>1*</sup></span>
-      <span class="au">Zesen Zhao<sup>2*</sup></span>
-      <span class="au">Boyuan Zheng<sup>2</sup></span>
-      <span class="au">Hui Shen<sup>2</sup></span>
-      <span class="au">Joyce Chai<sup>2</sup></span>
-      <span class="au">Z. Morley Mao<sup>3</sup></span>
-    </div>
-    <div class="affils">
-      <span><sup>1</sup>Independent Researcher, Singapore</span>
-      <span><sup>2</sup>University of Michigan</span>
-      <span><sup>3</sup>University of Southern California</span>
-    </div>
-    <div class="equal">* Equal contribution</div>
-
-    <div class="buttons">
-      <span class="btn soon" title="Coming soon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-        Paper <span class="tag">soon</span></span>
-      <span class="btn soon" title="Coming soon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9l-2 3 2 3M16 9l2 3-2 3M13 8l-2 8"/></svg>
-        arXiv <span class="tag">soon</span></span>
-      <a class="btn" href="https://github.com/Detachm/fit-async">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-        Code</a>
-      <a class="btn" href="#video">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
-        Video</a>
-      <a class="btn" href="#bibtex">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
-        BibTeX</a>
-    </div>
-
-    <p class="tldr">Asynchronous inference loses success because each new action chunk starts from a point the robot never reached. <strong>FIT</strong> fixes the hand-over and picks the chunk length from one synchronous curve, with no retraining.</p>
-
-    <figure class="hero-media media reveal">
+  <section class="teaser">
+    <figure>
       <video data-auto muted loop playsinline preload="metadata" poster="static/img/real-robot.jpg">
         <source src="static/video/real-robot.mp4" type="video/mp4">
       </video>
-      <figcaption class="cap one"><span class="chip">Real UR7e · ACT · 8-step delay</span>Rows: official default · TE · <b>FIT</b>. Same tasks, same delay.</figcaption>
+      <figcaption>ACT on a real UR7e arm with an 8-step inference delay. Rows: official default, temporal ensembling (TE) and FIT on the same three tasks. FIT succeeds on 62.2% of trials (default 54.4%, TE 42.2%) and finishes sooner (35.5&nbsp;s vs. 42.4&nbsp;s mean time).</figcaption>
     </figure>
-  </div>
+  </section>
 
-  <div class="narrow fold-wrap reveal">
-    <details class="fold">
-      <summary>Abstract</summary>
-      <div class="fold-body">
-        <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a start-point mismatch: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our prefix correction adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps. FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
-      </div>
-    </details>
-  </div>
+  <section id="abstract" class="text">
+    <h2>Abstract</h2>
+    <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a start-point mismatch: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our prefix correction adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps. FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
+  </section>
 
-  <!-- ================= DEMOS ================= -->
-  <section id="demos">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Rollouts</div>
-        <h2>Fewer calls, fewer failures</h2>
-      </div>
-      <div class="gallery masonry">
-        <div class="gcol">
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg">
-            <source src="static/video/act-libero.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">LIBERO-10 · ACT</span>Async ✗ · TE ✗ · <b>FIT ✓ 12.0&nbsp;s</b> (synchronous 15.8&nbsp;s)</figcaption>
-        </figure>
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-kettle.jpg">
-            <source src="static/video/rc365-kettle.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">RoboCasa365 · π0.5</span>Default ✗ 90 calls · <b>FIT ✓ 6 calls</b></figcaption>
-        </figure>
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal4.jpg">
-            <source src="static/video/dyn-goal4.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">Moving objects · π0.5</span>Default ✗ 120 calls · <b>FIT ✓ 17 calls</b></figcaption>
-        </figure>
-        </div>
-        <div class="gcol">
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/act-moving.jpg">
-            <source src="static/video/act-moving.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">Moving target · ACT</span>Synchronous · Async ✗ · <b>Async + correction ✓</b></figcaption>
-        </figure>
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-microwave.jpg">
-            <source src="static/video/rc365-microwave.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">RoboCasa365 · π0.5</span>Default ✗ 90 calls · <b>FIT ✓ 5 calls</b></figcaption>
-        </figure>
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal5.jpg">
-            <source src="static/video/dyn-goal5.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><span class="chip">Moving objects · π0.5</span>Default ✗ 120 calls · <b>FIT ✓ 15 calls</b></figcaption>
-        </figure>
-        </div>
-      </div>
+  <section id="rollouts">
+    <h2>Simulation Rollouts</h2>
+    <p class="lead">Each clip compares methods from the same initial state under the same inference delay. Clips are example episodes; success rates are from the paper.</p>
+    <div class="grid2">
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
+        <figcaption><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</figcaption>
+      </figure>
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/act-moving.jpg"><source src="static/video/act-moving.mp4" type="video/mp4"></video>
+        <figcaption><b>ACT, moving target (2&nbsp;cm/s), 12-step delay.</b> Asynchronous execution fails without the correction and succeeds with it.</figcaption>
+      </figure>
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-kettle.jpg"><source src="static/video/rc365-kettle.mp4" type="video/mp4"></video>
+        <figcaption><b>π0.5, RoboCasa365, 150&nbsp;ms delay.</b> The official default (\(E=5\)) fails after 90 calls; FIT (\(E=27\)) succeeds with 6.</figcaption>
+      </figure>
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-microwave.jpg"><source src="static/video/rc365-microwave.mp4" type="video/mp4"></video>
+        <figcaption><b>π0.5, RoboCasa365, 150&nbsp;ms delay.</b> The official default fails after 90 calls; FIT succeeds with 5.</figcaption>
+      </figure>
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal4.jpg"><source src="static/video/dyn-goal4.mp4" type="video/mp4"></video>
+        <figcaption><b>π0.5, LIBERO with moving objects, 150&nbsp;ms delay.</b> The official default (\(E=5\)) fails after 120 calls; FIT (\(E=7\)) succeeds with 17.</figcaption>
+      </figure>
+      <figure>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal5.jpg"><source src="static/video/dyn-goal5.mp4" type="video/mp4"></video>
+        <figcaption><b>π0.5, LIBERO with moving objects, 150&nbsp;ms delay.</b> The official default fails after 120 calls; FIT succeeds with 15.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- ================= WHY ================= -->
   <section id="why">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Why it fails</div>
-        <h2>The new chunk starts where the robot never was</h2>
-      </div>
-      <figure class="media reveal why-anomaly">
-        <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg">
-          <source src="static/video/xwam-anomaly.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap one"><b>Faster inference, lower success.</b> Same model, same task: 26&nbsp;ms inference misses the button that 479&nbsp;ms inference presses. Executing longer chunks (FIT) restores it.</figcaption>
-      </figure>
-      <figure class="media light pad reveal">
-        <img src="static/img/fig-schematic.png" alt="Synchronous, asynchronous and FIT trajectories: asynchronous execution leaves an offset, FIT removes it." loading="lazy">
-      </figure>
+    <h2>Why Does Asynchronous Inference Fail?</h2>
+    <div class="text">
+      <p>With asynchronous inference the robot keeps executing the previous chunk while the policy computes the next one. When the new chunk arrives, its first \(d\) actions are already in the past and are skipped, but the chunk was planned as if they had been executed. The robot therefore starts the new chunk from a point it never reached. A faster model does not remove this mismatch: below, the same world action model fails a button press with 26&nbsp;ms inference that it completes with 479&nbsp;ms inference.</p>
     </div>
+    <figure class="wide">
+      <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
+      <figcaption>X-WAM on RoboCasa CoffeePressButton from the same initial state. Executing a longer chunk, as FIT selects, restores success at 26&nbsp;ms.</figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="static/img/fig-schematic.png" alt="Synchronous, asynchronous and FIT trajectories" loading="lazy">
+      <figcaption>(a) Synchronous execution waits \(d\) steps for each chunk. (b) Asynchronous execution skips the prefix and leaves an offset between the planned and the actual start. (c) FIT corrects the first executed action.</figcaption>
+    </figure>
   </section>
 
-  <!-- ================= METHOD ================= -->
   <section id="method">
-    <div class="wrap">
-      <div class="split method-split">
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/act-overlay.jpg">
-            <source src="static/video/act-overlay.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><b>Blue:</b> planned path · <b>Orange:</b> executed path. Offset 4.0&nbsp;cm → 1.1&nbsp;cm with FIT.</figcaption>
-        </figure>
-        <div class="text reveal">
-          <div class="kicker">Method</div>
-          <h2>Fix the hand-over, then pick the length</h2>
-          <div class="card mcard">
-            <div class="step">Online</div>
-            <h3>Correct the first action</h3>
-            <div class="eq">\[ \hat a_d \leftarrow \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]</div>
-            <p class="muted">Add half the gap between the skipped prefix \(\hat a\) and the commands actually sent \(u\).</p>
-          </div>
-          <div class="card mcard">
-            <div class="step">Offline</div>
-            <h3>Choose \(E\) from one curve</h3>
-            <div class="eq">\[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\} \]</div>
-            <p class="muted">Longest near-optimal chunk on the synchronous success curve \(S\).</p>
-          </div>
-          <details class="fold">
-            <summary>Method overview</summary>
-            <div class="fold-body">
-              <img src="static/img/fig-method-top.png" alt="FIT overview: offline planning from a synchronous test, deployment lookup of E(d), and online prefix correction." loading="lazy">
-            </div>
-          </details>
-        </div>
-      </div>
+    <h2>Method</h2>
+    <figure class="wide">
+      <img src="static/img/fig-method-top.png" alt="FIT overview: offline planning from a synchronous test, deployment lookup of E(d), and online prefix correction" loading="lazy">
+    </figure>
+    <div class="text">
+      <p>FIT has two parts and requires no retraining.</p>
+      <p><b>Prefix correction (online).</b> When a chunk \(\hat a\) arrives after delay \(d\), FIT shifts its first executed action by half the gap between the skipped prefix and the commands \(u\) actually sent during inference:</p>
+      \[ \hat a_d \;\leftarrow\; \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big). \]
+      <p><b>Execution length (offline).</b> FIT measures the synchronous success curve \(S(E)\) once. For a delay \(d\), it picks the longest execution length whose predicted success is within one standard error of the best:</p>
+      \[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\}. \]
     </div>
+    <figure class="mid">
+      <video data-auto muted loop playsinline preload="none" poster="static/img/act-overlay.jpg"><source src="static/video/act-overlay.mp4" type="video/mp4"></video>
+      <figcaption>ACT on LIBERO-10, 8-step delay. Blue: path planned by the arriving chunk; orange: executed path. The correction reduces the start offset from 4.0&nbsp;cm to 1.1&nbsp;cm.</figcaption>
+    </figure>
   </section>
 
-  <!-- ================= RESULTS ================= -->
-  <section id="results">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Results</div>
-        <h2>Higher success or fewer calls, on six policies</h2>
-      </div>
-      <div class="stats in reveal">
-    <div class="stat"><div class="num">85%</div><div class="lbl">smaller delay penalty</div></div>
-    <div class="stat"><div class="num">+6.3 <small>pp</small></div><div class="lbl">success, 21% fewer calls</div></div>
-    <div class="stat"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
-    <div class="stat"><div class="num">62.2%</div><div class="lbl">real robot vs. 54.4% default</div></div>
-      </div>
-      <div class="reveal">
-        <div class="res-grid">
-          <div class="media chart-card">
-            <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
-            <div class="legend">
-              <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
-              <span><i style="background:#2f6fd6"></i>Official default</span>
-              <span><i style="background:#8a8f98"></i>Prior methods</span>
-              <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
-              <span class="shade">Shaded: worse and costlier than FIT</span>
-            </div>
-          </div>
-          <div class="card res-side">
-            <div class="res-side-head"><span>FIT vs. official default</span><span>success</span><span>calls</span></div>
-            <div id="res-list" role="tablist"></div>
-            <p class="res-why" id="res-why"></p>
-          </div>
-        </div>
-        <details class="fold">
-          <summary>Full table</summary>
-          <div class="fold-body">
-            <div class="table-wrap"><table class="res" id="res-table"></table></div>
-            <p class="table-note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= FINDING + SERVING ================= -->
   <section id="finding">
-    <div class="wrap pair">
-      <div class="card feature reveal">
-        <div class="kicker">Finding</div>
-        <h2>Delay = executing \(d\) more steps</h2>
-        <div class="eq big">\[ A(d,E)\approx S(d+E) \]</div>
-        <img src="static/img/fig-law.png" alt="Success minus S(d+E) versus delay for uncorrected and corrected runs, and measured versus predicted success." loading="lazy">
-        <div class="mini-stats">
-          <div class="mini"><div class="num">−1.76 → −0.27</div><div class="lbl">pp per delay step</div></div>
-          <div class="mini"><div class="num">4.0 pp</div><div class="lbl">error predicting new operating points</div></div>
-        </div>
-      </div>
-      <div class="card feature reveal" id="serving">
-        <div class="kicker">Serving</div>
-        <h2>The same curve sizes the fleet</h2>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg">
-          <source src="static/video/robots16.mp4" type="video/mp4">
-        </video>
-        <div class="mini-stats">
-          <div class="mini"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
-          <div class="mini"><div class="num">2.5&times;</div><div class="lbl">successful tasks per GPU-hour</div></div>
-        </div>
-      </div>
+    <h2>Delay Acts Like Executing \(d\) More Steps</h2>
+    <div class="text">
+      <p>After correction, asynchronous success at delay \(d\) and execution length \(E\) is close to synchronous success at \(d+E\), i.e. \(A(d,E)\approx S(d+E)\). Across six policies, the gap to this prediction changes by −0.27 percentage points per delay step, down from −1.76 without correction, and the curve predicts new operating points with a 4.0-point RMSE.</p>
     </div>
+    <figure class="mid">
+      <img src="static/img/fig-law.png" alt="Gap to S(d+E) versus delay, and measured versus predicted success" loading="lazy">
+      <figcaption>(a) Success minus \(S(d+E)\) against delay, uncorrected and corrected. (b) Measured against predicted success at new operating points: RMSE 4.0 points for \(S(d+E)\), 8.8 for \(S(E)\).</figcaption>
+    </figure>
   </section>
 
-  <!-- ================= REAL ================= -->
+  <section id="results">
+    <h2>Results on Six Policies</h2>
+    <div class="text">
+      <p>We compare FIT with each policy’s official default and with prior methods on LIBERO-10 and RoboCasa. FIT reaches higher success, or similar success with fewer inference calls. Select a policy to update the plot.</p>
+    </div>
+    <div class="results">
+      <figure class="chart chart-card">
+        <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
+        <div class="legend">
+          <span><i class="k fit"></i>FIT</span>
+          <span><i class="k def"></i>Official default</span>
+          <span><i class="k prior"></i>Prior methods</span>
+          <span><i class="k conc"></i>Concurrent work</span>
+        </div>
+      </figure>
+      <div class="pick">
+        <div class="pick-head"><span>FIT vs. official default</span><span>Success</span><span>Calls</span></div>
+        <div id="res-list" role="tablist"></div>
+        <p class="pick-note" id="res-why"></p>
+      </div>
+    </div>
+    <details class="table-fold">
+      <summary>Full table</summary>
+      <div class="table-wrap"><table class="res" id="res-table"></table></div>
+      <p class="note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
+    </details>
+  </section>
+
+  <section id="serving">
+    <h2>Serving More Robots per GPU</h2>
+    <div class="text">
+      <p>The same curve tells how long each robot can execute between calls, and therefore how many robots one GPU can serve. With FIT, one GPU serves twice as many robots as with the official default and completes 2.5× as many successful tasks per GPU-hour.</p>
+    </div>
+    <figure class="mid">
+      <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg"><source src="static/video/robots16.mp4" type="video/mp4"></video>
+      <figcaption>One GPU serving 16 RoboCasa robots running an accelerated X-WAM at 20&nbsp;Hz.</figcaption>
+    </figure>
+  </section>
+
   <section id="real">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Real robot</div>
-        <h2>More successes, sooner</h2>
-        <p class="sub">ACT on a UR7e arm · 8-step delay · 3 tasks × 30 trials</p>
-      </div>
-      <div class="pair real-pair">
-        <div class="cmp-col reveal">
-          <div class="compare">
-            <div class="cmp"><div class="who">Official default</div><div class="val">54.4%</div><div class="t">42.4&nbsp;s</div></div>
-            <div class="cmp"><div class="who">TE</div><div class="val">42.2%</div><div class="t">49.3&nbsp;s</div></div>
-            <div class="cmp fit"><div class="who">FIT</div><div class="val">62.2%</div><div class="t">35.5&nbsp;s</div></div>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="table-wrap">
-            <table class="real">
-              <thead>
-                <tr><th></th><th colspan="2">Bread</th><th colspan="2">Button</th><th colspan="2">Cup</th></tr>
-                <tr><th></th><th>✓/30</th><th>s</th><th>✓/30</th><th>s</th><th>✓/30</th><th>s</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Default</td><td>12</td><td>45.2</td><td class="b">20</td><td>32.7</td><td>17</td><td>49.2</td></tr>
-                <tr><td>TE</td><td>11</td><td>51.3</td><td>10</td><td>41.1</td><td>17</td><td>55.6</td></tr>
-                <tr class="fit"><td>FIT</td><td class="b">17</td><td class="b">37.3</td><td class="b">20</td><td class="b">27.5</td><td class="b">19</td><td class="b">41.7</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="table-note">Success · mean wall-clock time; timeouts count as 60&nbsp;s.</p>
-        </div>
-      </div>
+    <h2>Real-World Experiments</h2>
+    <div class="text">
+      <p>ACT on a UR7e arm with an 8-step delay, 30 trials per task. Time is the mean wall-clock time per trial; timeouts count as 60&nbsp;s.</p>
+    </div>
+    <div class="table-wrap real-wrap">
+      <table class="real">
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="2">Bread</th><th colspan="2">Button</th><th colspan="2">Cup</th><th colspan="2">Overall</th></tr>
+          <tr><th>Succ.</th><th>Time (s)</th><th>Succ.</th><th>Time (s)</th><th>Succ.</th><th>Time (s)</th><th>Succ.</th><th>Time (s)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Official default</td><td>12/30</td><td>45.2</td><td><b>20/30</b></td><td>32.7</td><td>17/30</td><td>49.2</td><td>54.4%</td><td>42.4</td></tr>
+          <tr><td>TE</td><td>11/30</td><td>51.3</td><td>10/30</td><td>41.1</td><td>17/30</td><td>55.6</td><td>42.2%</td><td>49.3</td></tr>
+          <tr class="fit"><td>FIT</td><td><b>17/30</b></td><td><b>37.3</b></td><td><b>20/30</b></td><td><b>27.5</b></td><td><b>19/30</b></td><td><b>41.7</b></td><td><b>62.2%</b></td><td><b>35.5</b></td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- ================= VIDEO · CODE · CITATION ================= -->
   <section id="video">
-    <div class="wrap split end-split">
-      <div class="reveal">
-        <div class="kicker">Video</div>
-        <h2>Three-minute overview</h2>
-        <figure class="media">
-          <video controls playsinline preload="none" poster="static/img/fit-video.jpg">
-            <source src="static/video/fit-video.mp4" type="video/mp4">
-          </video>
-        </figure>
-      </div>
-      <div class="reveal" id="code">
-        <div class="kicker">Code</div>
-        <div class="bib">
-<pre><span class="c"># NumPy only</span>
-pip install git+https://github.com/Detachm/fit-async
-<span class="c"># sync curve + request time → E, robots per GPU</span>
-fit plan --curve sync_curve.csv \
-         --request-time 0.6 --control-hz 20</pre>
-        </div>
-        <p class="code-link"><a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async →</a></p>
-        <div class="kicker" id="bibtex" style="margin-top:22px">Citation</div>
-        <div class="bib">
-          <button class="copy" id="copy-bib" type="button">Copy</button>
+    <h2>Video</h2>
+    <figure class="mid">
+      <video controls playsinline preload="none" poster="static/img/fit-video.jpg"><source src="static/video/fit-video.mp4" type="video/mp4"></video>
+    </figure>
+  </section>
+
+  <section id="code" class="text">
+    <h2>Code</h2>
+    <p>A NumPy implementation of the planner and the prefix correction is available at <a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async</a>.</p>
+<pre class="code">pip install git+https://github.com/Detachm/fit-async
+fit plan --curve sync_curve.csv --request-time 0.6 --control-hz 20</pre>
+  </section>
+
+  <section id="bibtex" class="text">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
 <pre id="bibtex-text">@article{liu2026fit,
-  title   = {Fitting Execution Length to Inference Time
-             for Asynchronous Visuomotor Policies},
-  author  = {Liu, Han and Zhao, Zesen and Zheng, Boyuan
-             and Shen, Hui and Chai, Joyce
-             and Mao, Z. Morley},
+  title   = {Fitting Execution Length to Inference Time for Asynchronous Visuomotor Policies},
+  author  = {Liu, Han and Zhao, Zesen and Zheng, Boyuan and Shen, Hui and Chai, Joyce and Mao, Z. Morley},
   journal = {arXiv preprint},
   year    = {2026}
 }</pre>
-        </div>
-      </div>
     </div>
   </section>
 
 </main>
-
-<footer>
-  <span>FIT · Fitting Execution Length to Inference Time</span>
-  <span>Clips are example episodes; success rates are from the paper.</span>
-</footer>
 
 </body>
 </html>
