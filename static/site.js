@@ -362,6 +362,16 @@
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
     };
     const refit = () => { fitHero(); fitBands(); jump(); };
+    // a "next page" arrow at the foot of every full-screen section, like the one on the first screen
+    const bands = [...document.querySelectorAll('main > section.band')];
+    bands.forEach((b, i) => {
+      const nx = bands[i + 1];
+      if (!nx || !nx.id || nx.id === 'cite') return;
+      const a = document.createElement('a');
+      a.className = 'cue'; a.href = '#' + nx.id; a.setAttribute('aria-label', 'Next section');
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      b.appendChild(a);
+    });
     refit(); reveal();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     window.addEventListener('load', () => { refit(); setTimeout(jump, 120); });
