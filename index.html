@@ -19,8 +19,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=6">
-  <script defer src="static/site.js?v=6"></script>
+  <link rel="stylesheet" href="static/style.css?v=7">
+  <script defer src="static/site.js?v=7"></script>
 </head>
 <body>
 
@@ -28,8 +28,8 @@
   <div class="topbar-inner">
     <a class="brand" href="#top">FIT<span>.</span></a>
     <nav class="topnav">
+      <a href="#demos">Demos</a>
       <a href="#method">Method</a>
-      <a href="#finding">Finding</a>
       <a href="#results">Results</a>
       <a href="#real">Real robot</a>
       <a href="#video">Video</a>
@@ -80,18 +80,11 @@
     <p class="tldr">Asynchronous inference loses success because each new action chunk starts from a point the robot never reached. <strong>FIT</strong> fixes the hand-over and picks the chunk length from one synchronous curve, with no retraining.</p>
 
     <figure class="hero-media media reveal">
-      <video data-auto muted loop playsinline preload="metadata" poster="static/img/xwam-anomaly.jpg">
-        <source src="static/video/xwam-anomaly.mp4" type="video/mp4">
+      <video data-auto muted loop playsinline preload="metadata" poster="static/img/real-robot.jpg">
+        <source src="static/video/real-robot.mp4" type="video/mp4">
       </video>
-      <figcaption class="cap one"><b>Faster inference, lower success.</b> Same model, same task: 26&nbsp;ms inference misses the button that 479&nbsp;ms inference presses. Executing longer chunks (FIT) restores it.</figcaption>
+      <figcaption class="cap one"><span class="chip">Real UR7e · ACT · 8-step delay</span>Rows: official default · TE · <b>FIT</b>. Same tasks, same delay.</figcaption>
     </figure>
-  </div>
-
-  <div class="stats reveal">
-    <div class="stat"><div class="num">85%</div><div class="lbl">smaller delay penalty</div></div>
-    <div class="stat"><div class="num">+6.3 <small>pp</small></div><div class="lbl">success, 21% fewer calls</div></div>
-    <div class="stat"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
-    <div class="stat"><div class="num">62.2%</div><div class="lbl">real robot vs. 54.4% default</div></div>
   </div>
 
   <div class="narrow fold-wrap reveal">
@@ -103,123 +96,11 @@
     </details>
   </div>
 
-  <!-- ================= WHY ================= -->
-  <section id="why">
+  <!-- ================= DEMOS ================= -->
+  <section id="demos">
     <div class="wrap">
       <div class="head reveal">
-        <div class="kicker">Why it fails</div>
-        <h2>The new chunk starts where the robot never was</h2>
-      </div>
-      <figure class="media light pad reveal">
-        <img src="static/img/fig-schematic.png" alt="Synchronous, asynchronous and FIT trajectories: asynchronous execution leaves an offset, FIT removes it." loading="lazy">
-      </figure>
-    </div>
-  </section>
-
-  <!-- ================= METHOD ================= -->
-  <section id="method">
-    <div class="wrap">
-      <div class="split method-split">
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/act-overlay.jpg">
-            <source src="static/video/act-overlay.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap one"><b>Blue:</b> planned path · <b>Orange:</b> executed path. Offset 4.0&nbsp;cm → 1.1&nbsp;cm with FIT.</figcaption>
-        </figure>
-        <div class="text reveal">
-          <div class="kicker">Method</div>
-          <h2>Fix the hand-over, then pick the length</h2>
-          <div class="card mcard">
-            <div class="step">Online</div>
-            <h3>Correct the first action</h3>
-            <div class="eq">\[ \hat a_d \leftarrow \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]</div>
-            <p class="muted">Add half the gap between the skipped prefix \(\hat a\) and the commands actually sent \(u\).</p>
-          </div>
-          <div class="card mcard">
-            <div class="step">Offline</div>
-            <h3>Choose \(E\) from one curve</h3>
-            <div class="eq">\[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\} \]</div>
-            <p class="muted">Longest near-optimal chunk on the synchronous success curve \(S\).</p>
-          </div>
-          <details class="fold">
-            <summary>Method overview</summary>
-            <div class="fold-body">
-              <img src="static/img/fig-method-top.png" alt="FIT overview: offline planning from a synchronous test, deployment lookup of E(d), and online prefix correction." loading="lazy">
-            </div>
-          </details>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= FINDING + SERVING ================= -->
-  <section id="finding">
-    <div class="wrap pair">
-      <div class="card feature reveal">
-        <div class="kicker">Finding</div>
-        <h2>Delay = executing \(d\) more steps</h2>
-        <div class="eq big">\[ A(d,E)\approx S(d+E) \]</div>
-        <img src="static/img/fig-law.png" alt="Success minus S(d+E) versus delay for uncorrected and corrected runs, and measured versus predicted success." loading="lazy">
-        <div class="mini-stats">
-          <div class="mini"><div class="num">−1.76 → −0.27</div><div class="lbl">pp per delay step</div></div>
-          <div class="mini"><div class="num">4.0 pp</div><div class="lbl">error predicting new operating points</div></div>
-        </div>
-      </div>
-      <div class="card feature reveal" id="serving">
-        <div class="kicker">Serving</div>
-        <h2>The same curve sizes the fleet</h2>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg">
-          <source src="static/video/robots16.mp4" type="video/mp4">
-        </video>
-        <div class="mini-stats">
-          <div class="mini"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
-          <div class="mini"><div class="num">2.5&times;</div><div class="lbl">successful tasks per GPU-hour</div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= RESULTS ================= -->
-  <section id="results">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Results</div>
-        <h2>Higher success or fewer calls, on six policies</h2>
-      </div>
-      <div class="reveal">
-        <div class="res-grid">
-          <div class="media chart-card">
-            <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
-            <div class="legend">
-              <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
-              <span><i style="background:#2f6fd6"></i>Official default</span>
-              <span><i style="background:#8a8f98"></i>Prior methods</span>
-              <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
-              <span class="shade">Shaded: worse and costlier than FIT</span>
-            </div>
-          </div>
-          <div class="card res-side">
-            <div class="res-side-head"><span>FIT vs. official default</span><span>success</span><span>calls</span></div>
-            <div id="res-list" role="tablist"></div>
-            <p class="res-why" id="res-why"></p>
-          </div>
-        </div>
-        <details class="fold">
-          <summary>Full table</summary>
-          <div class="fold-body">
-            <div class="table-wrap"><table class="res" id="res-table"></table></div>
-            <p class="table-note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= ROLLOUTS ================= -->
-  <section id="rollouts">
-    <div class="wrap">
-      <div class="head reveal">
-        <div class="kicker">Simulation</div>
+        <div class="kicker">Rollouts</div>
         <h2>Fewer calls, fewer failures</h2>
       </div>
       <div class="gallery masonry">
@@ -267,24 +148,147 @@
     </div>
   </section>
 
+  <!-- ================= WHY ================= -->
+  <section id="why">
+    <div class="wrap">
+      <div class="head reveal">
+        <div class="kicker">Why it fails</div>
+        <h2>The new chunk starts where the robot never was</h2>
+      </div>
+      <figure class="media reveal why-anomaly">
+        <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg">
+          <source src="static/video/xwam-anomaly.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap one"><b>Faster inference, lower success.</b> Same model, same task: 26&nbsp;ms inference misses the button that 479&nbsp;ms inference presses. Executing longer chunks (FIT) restores it.</figcaption>
+      </figure>
+      <figure class="media light pad reveal">
+        <img src="static/img/fig-schematic.png" alt="Synchronous, asynchronous and FIT trajectories: asynchronous execution leaves an offset, FIT removes it." loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= METHOD ================= -->
+  <section id="method">
+    <div class="wrap">
+      <div class="split method-split">
+        <figure class="media reveal">
+          <video data-auto muted loop playsinline preload="none" poster="static/img/act-overlay.jpg">
+            <source src="static/video/act-overlay.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap one"><b>Blue:</b> planned path · <b>Orange:</b> executed path. Offset 4.0&nbsp;cm → 1.1&nbsp;cm with FIT.</figcaption>
+        </figure>
+        <div class="text reveal">
+          <div class="kicker">Method</div>
+          <h2>Fix the hand-over, then pick the length</h2>
+          <div class="card mcard">
+            <div class="step">Online</div>
+            <h3>Correct the first action</h3>
+            <div class="eq">\[ \hat a_d \leftarrow \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]</div>
+            <p class="muted">Add half the gap between the skipped prefix \(\hat a\) and the commands actually sent \(u\).</p>
+          </div>
+          <div class="card mcard">
+            <div class="step">Offline</div>
+            <h3>Choose \(E\) from one curve</h3>
+            <div class="eq">\[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\} \]</div>
+            <p class="muted">Longest near-optimal chunk on the synchronous success curve \(S\).</p>
+          </div>
+          <details class="fold">
+            <summary>Method overview</summary>
+            <div class="fold-body">
+              <img src="static/img/fig-method-top.png" alt="FIT overview: offline planning from a synchronous test, deployment lookup of E(d), and online prefix correction." loading="lazy">
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results">
+    <div class="wrap">
+      <div class="head reveal">
+        <div class="kicker">Results</div>
+        <h2>Higher success or fewer calls, on six policies</h2>
+      </div>
+      <div class="stats in reveal">
+    <div class="stat"><div class="num">85%</div><div class="lbl">smaller delay penalty</div></div>
+    <div class="stat"><div class="num">+6.3 <small>pp</small></div><div class="lbl">success, 21% fewer calls</div></div>
+    <div class="stat"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
+    <div class="stat"><div class="num">62.2%</div><div class="lbl">real robot vs. 54.4% default</div></div>
+      </div>
+      <div class="reveal">
+        <div class="res-grid">
+          <div class="media chart-card">
+            <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
+            <div class="legend">
+              <span><i style="background:#d9731f;border-radius:2px;transform:rotate(45deg)"></i>FIT</span>
+              <span><i style="background:#2f6fd6"></i>Official default</span>
+              <span><i style="background:#8a8f98"></i>Prior methods</span>
+              <span><i style="background:#fff;border:2px solid #8a8f98;width:11px;height:11px"></i>Concurrent work</span>
+              <span class="shade">Shaded: worse and costlier than FIT</span>
+            </div>
+          </div>
+          <div class="card res-side">
+            <div class="res-side-head"><span>FIT vs. official default</span><span>success</span><span>calls</span></div>
+            <div id="res-list" role="tablist"></div>
+            <p class="res-why" id="res-why"></p>
+          </div>
+        </div>
+        <details class="fold">
+          <summary>Full table</summary>
+          <div class="fold-body">
+            <div class="table-wrap"><table class="res" id="res-table"></table></div>
+            <p class="table-note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINDING + SERVING ================= -->
+  <section id="finding">
+    <div class="wrap pair">
+      <div class="card feature reveal">
+        <div class="kicker">Finding</div>
+        <h2>Delay = executing \(d\) more steps</h2>
+        <div class="eq big">\[ A(d,E)\approx S(d+E) \]</div>
+        <img src="static/img/fig-law.png" alt="Success minus S(d+E) versus delay for uncorrected and corrected runs, and measured versus predicted success." loading="lazy">
+        <div class="mini-stats">
+          <div class="mini"><div class="num">−1.76 → −0.27</div><div class="lbl">pp per delay step</div></div>
+          <div class="mini"><div class="num">4.0 pp</div><div class="lbl">error predicting new operating points</div></div>
+        </div>
+      </div>
+      <div class="card feature reveal" id="serving">
+        <div class="kicker">Serving</div>
+        <h2>The same curve sizes the fleet</h2>
+        <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg">
+          <source src="static/video/robots16.mp4" type="video/mp4">
+        </video>
+        <div class="mini-stats">
+          <div class="mini"><div class="num">2&times;</div><div class="lbl">robots per GPU</div></div>
+          <div class="mini"><div class="num">2.5&times;</div><div class="lbl">successful tasks per GPU-hour</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= REAL ================= -->
   <section id="real">
     <div class="wrap">
-      <div class="split real-split">
-        <figure class="media reveal">
-          <video data-auto muted loop playsinline preload="none" poster="static/img/real-robot.jpg">
-            <source src="static/video/real-robot.mp4" type="video/mp4">
-          </video>
-        </figure>
-        <div class="text reveal">
-          <div class="kicker">Real robot</div>
-          <h2>More successes, sooner</h2>
-          <p class="sub">ACT on a UR7e arm · 8-step delay · 3 tasks × 30 trials</p>
+      <div class="head reveal">
+        <div class="kicker">Real robot</div>
+        <h2>More successes, sooner</h2>
+        <p class="sub">ACT on a UR7e arm · 8-step delay · 3 tasks × 30 trials</p>
+      </div>
+      <div class="pair real-pair">
+        <div class="cmp-col reveal">
           <div class="compare">
             <div class="cmp"><div class="who">Official default</div><div class="val">54.4%</div><div class="t">42.4&nbsp;s</div></div>
             <div class="cmp"><div class="who">TE</div><div class="val">42.2%</div><div class="t">49.3&nbsp;s</div></div>
             <div class="cmp fit"><div class="who">FIT</div><div class="val">62.2%</div><div class="t">35.5&nbsp;s</div></div>
           </div>
+        </div>
+        <div class="card reveal">
           <div class="table-wrap">
             <table class="real">
               <thead>

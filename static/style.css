@@ -365,3 +365,15 @@ figure { margin: 0; }
 .gallery.masonry { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .gcol { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 @media (max-width: 980px) { .pair, .gallery.masonry { grid-template-columns: 1fr; } }
+
+/* v7: demo-first order */
+.stats.in { padding: 0; margin: 0 0 20px; max-width: none; }
+.why-anomaly { margin-bottom: 20px; }
+.real-pair .card { display: flex; flex-direction: column; justify-content: center; padding: 20px 22px; }
+.real-pair .compare { display: flex; gap: 12px; margin: 0; justify-content: stretch; }
+.real-pair .cmp { flex: 1 1 0; min-width: 0; }
+.real-pair table.real th, .real-pair table.real td { padding: 8px 6px; }
+.real-pair .cmp-col { display: flex; align-items: stretch; }
+.real-pair .cmp-col .compare { flex: 1; align-items: stretch; }
+.real-pair .cmp { display: flex; flex-direction: column; justify-content: center; padding: 18px 10px; }
+.real-pair .cmp .val { font-size: 40px; }
