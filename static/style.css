@@ -377,3 +377,4 @@ figure { margin: 0; }
 .real-pair .cmp-col .compare { flex: 1; align-items: stretch; }
 .real-pair .cmp { display: flex; flex-direction: column; justify-content: center; padding: 18px 10px; }
 .real-pair .cmp .val { font-size: 40px; }
+main section[id] { scroll-margin-top: -24px; }

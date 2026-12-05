@@ -208,11 +208,18 @@
 
     const bar = document.querySelector('.topbar');
     const links = [...document.querySelectorAll('.topnav a')];
-    const secs = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    // every section maps to one nav item; sections without their own item belong to the one before
+    const secs = [...document.querySelectorAll('main section[id]')];
+    const hrefs = new Set(links.map((a) => a.getAttribute('href').slice(1)));
+    const owner = {};
+    let last = null;
+    secs.forEach((s) => { if (hrefs.has(s.id)) last = s.id; owner[s.id] = last; });
     const onScroll = () => {
       bar.classList.toggle('scrolled', window.scrollY > 8);
       let cur = null;
-      secs.forEach((s) => { if (s.getBoundingClientRect().top < 140) cur = s.id; });
+      const line = Math.min(window.innerHeight * 0.4, 320);
+      secs.forEach((s) => { if (s.getBoundingClientRect().top < line) cur = owner[s.id]; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = owner[secs[secs.length - 1].id];
       links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
