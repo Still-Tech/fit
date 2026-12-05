@@ -18,9 +18,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=22">
-  <script defer src="static/site.js?v=22"></script>
-  <script defer src="static/explain.js?v=22"></script>
+  <link rel="stylesheet" href="static/style.css?v=23">
+  <script defer src="static/site.js?v=23"></script>
+  <script defer src="static/explain.js?v=23"></script>
 </head>
 <body>
 
@@ -39,8 +39,8 @@
     <span><sup>1</sup>Independent Researcher, Singapore</span>
     <span><sup>2</sup>University of Michigan</span>
     <span><sup>3</sup>University of Southern California</span>
+    <span class="equal"><sup>*</sup>Equal contribution</span>
   </div>
-  <div class="equal"><sup>*</sup>Equal contribution</div>
   <div class="links">
     <span class="btn disabled" title="Coming soon">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5z"/></svg>Paper</span>
@@ -70,12 +70,13 @@
       <span class="demo-nums">Success over 90 trials: <b>62.2%</b> with FIT vs. 54.4% · mean time <b>35.5&nbsp;s</b> vs. 42.4&nbsp;s</span>
     </div>
   </section>
+  <a class="cue" href="#intro" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a>
 </div>
 
 <main>
 
 
-  <section class="intro">
+  <section class="intro" id="intro">
     <div class="inner row">
       <div><p class="tldr">Asynchronous inference lets a robot keep moving while the policy computes its next action chunk. It often <em>lowers</em> success, and a faster model can lower it further. We show why, and fix it without retraining.</p></div>
       <div class="abs">

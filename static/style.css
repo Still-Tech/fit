@@ -352,3 +352,36 @@ table.res tr.fit td:first-child, table.real tr.fit td:first-child { box-shadow: 
   .bignums .v { font-size: 40px; }
 }
 #cite h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; }
+
+/* ================= v23: first screen = one window; scroll reveal ================= */
+.top { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+  padding-bottom: clamp(44px, 8vh, 80px); }
+.top .hero { padding-top: clamp(22px, 5vh, 72px); }
+.top h1.title { font-size: clamp(28px, min(3.9vw, 6.2vh), 58px); margin-bottom: clamp(12px, 2.4vh, 26px); }
+.top .authors { margin-bottom: 4px; }
+.top .links { margin-top: clamp(12px, 2.4vh, 22px); }
+.top .demo { margin: clamp(18px, 4vh, 48px) auto 0; width: 100%; box-sizing: border-box; }
+.cue { position: absolute; left: 50%; bottom: clamp(10px, 2.2vh, 22px); width: 34px; height: 34px; margin-left: -17px; color: rgba(255,255,255,.5); animation: cue 2.2s ease-in-out infinite; }
+.cue:hover { color: #fff; }
+.cue svg { width: 100%; height: 100%; }
+@keyframes cue { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(7px); opacity: 1; } }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+.btn { transition: transform .15s, background .15s, box-shadow .15s, border-color .15s; }
+.btn:not(.disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.thumb { transition: transform .2s; }
+.thumb:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .cue { animation: none; } }
+@media (max-width: 700px) { .top { min-height: 0; } .cue { display: none; } }
+/* tighter header so the video gets the height */
+.top { padding-bottom: clamp(38px, 6.5vh, 76px); }
+.top .hero { padding-top: clamp(16px, 3.6vh, 64px); }
+.top h1.title { font-size: clamp(26px, min(3.7vw, 5.2vh), 56px); line-height: 1.08; margin-bottom: clamp(8px, 1.8vh, 22px); }
+.top .authors { font-size: clamp(15px, 2.1vh, 18.5px); }
+.top .affils { font-size: clamp(13px, 1.75vh, 15px); margin-top: 3px; }
+.top .affils .equal { font-size: inherit; margin: 0; }
+.top .links { margin-top: clamp(10px, 2vh, 22px); }
+.top .btn { padding: clamp(5px, .8vh, 7px) 16px; font-size: 14.5px; }
+.top .demo { margin-top: clamp(14px, 3.2vh, 44px); }
+.top .demo-foot { font-size: 13px; margin-top: 8px; }

@@ -269,3 +269,42 @@
 
   document.addEventListener('DOMContentLoaded', () => { initExplorer(); initVideos(); initUI(); initViewer(); });
 })();
+
+/* v23: first screen fits the window; reveal on scroll */
+(function () {
+  const RATIO = 1680 / 632;
+  function fitHero() {
+    const top = document.querySelector('.top'), demo = top && top.querySelector('.demo'), frame = demo && demo.querySelector('.demo-frame');
+    if (!top || !frame) return;
+    const maxW = Math.min(1240, document.documentElement.clientWidth - 48);
+    if (window.innerWidth <= 700) { demo.style.maxWidth = ''; return; }
+    for (let i = 0; i < 2; i++) {            // text may rewrap once the width changes
+      const ct = getComputedStyle(top), hero = top.querySelector('.hero');
+      const other = (hero ? hero.offsetHeight : 0) + parseFloat(getComputedStyle(demo).marginTop) + demo.offsetHeight - frame.offsetHeight
+        + parseFloat(ct.paddingTop) + parseFloat(ct.paddingBottom);
+      const w = Math.floor((window.innerHeight - other) * RATIO);
+      demo.style.maxWidth = Math.max(520, Math.min(maxW, w)) + 48 + 'px';
+    }
+  }
+  function reveal() {
+    const sel = ['.intro .row > *', '.band .row > *', '.stage > *:not(.num)', '.stage .num', '.head-row > *', '.r-chart > *', '.real-row > *', '.table-fold'];
+    const els = [];
+    sel.forEach((s) => document.querySelectorAll(s).forEach((el) => { if (!els.includes(el)) els.push(el); }));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    els.forEach((el) => {
+      const sib = el.parentElement ? [...el.parentElement.children].filter((c) => els.includes(c)) : [el];
+      el.classList.add('reveal');
+      el.style.transitionDelay = Math.min(sib.indexOf(el), 3) * 0.12 + 's';
+    });
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach((el) => io.observe(el));
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    fitHero(); reveal();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
+    window.addEventListener('load', fitHero);
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitHero, 60); });
+  });
+})();
