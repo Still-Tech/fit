@@ -148,7 +148,7 @@
     svg.innerHTML = g;
 
     document.querySelectorAll('#res-list .res-row').forEach((r) => r.classList.toggle('on', +r.dataset.i === idx));
-    document.getElementById('res-why').textContent = NOTES[POLICIES[idx].key] || '';
+    const why = document.getElementById('res-why'); if (why) why.textContent = NOTES[POLICIES[idx].key] || '';
 
     document.querySelectorAll('#res-table [data-col]').forEach((c) => {
       c.classList.toggle('col-on', +c.dataset.col === idx);
@@ -376,5 +376,15 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     window.addEventListener('load', () => { refit(); setTimeout(jump, 120); });
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { fitHero(); fitBands(); }, 60); });
+  });
+})();
+
+/* hero: "Finished" badges appear when each robot completes its task (times read off the clip) */
+(function () {
+  document.addEventListener('DOMContentLoaded', () => {
+    const v = document.querySelector('.demo-frame video'), bs = document.querySelectorAll('.demo-frame .done');
+    if (!v || !bs.length) return;
+    const upd = () => bs.forEach((b) => b.classList.toggle('show', v.currentTime >= +b.dataset.t && v.currentTime < v.duration - 0.15));
+    v.addEventListener('timeupdate', upd); v.addEventListener('seeked', upd);
   });
 })();

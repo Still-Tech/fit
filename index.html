@@ -13,14 +13,14 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=35">
-  <script defer src="static/site.js?v=35"></script>
-  <script defer src="static/explain.js?v=35"></script>
+  <link rel="stylesheet" href="static/style.css?v=37">
+  <script defer src="static/site.js?v=37"></script>
+  <script defer src="static/explain.js?v=37"></script>
 </head>
 <body>
 
@@ -64,10 +64,13 @@
       </video>
       <span class="tag tag-top">Official default</span>
       <span class="tag tag-bot fit">FIT</span>
-    </div>
-    <div class="demo-foot">
-      <span>ACT on a UR7e arm · 8-step inference delay · 1.5× speed</span>
-      <span class="demo-nums">Success over 90 trials: <b>62.2%</b> with FIT vs. 54.4% · mean time <b>35.5&nbsp;s</b> vs. 42.4&nbsp;s</span>
+      <span class="tag tag-rate">1.5× playback</span>
+      <span class="done" data-col="0" data-row="0" data-t="30.73">Finished</span>
+      <span class="done fit" data-col="0" data-row="1" data-t="24.40">Finished · 1.3× faster</span>
+      <span class="done" data-col="1" data-row="0" data-t="22.27">Finished</span>
+      <span class="done fit" data-col="1" data-row="1" data-t="17.73">Finished · 1.3× faster</span>
+      <span class="done" data-col="2" data-row="0" data-t="32.27">Finished</span>
+      <span class="done fit" data-col="2" data-row="1" data-t="27.20">Finished · 1.2× faster</span>
     </div>
   </section>
   <a class="cue" href="#rollouts" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a>
@@ -109,7 +112,6 @@
         </button>
       </div>
       </div>
-      <p class="fine">All methods start from the same state with the same delay; clips play in turn, pick one to jump. Example episodes; success rates are from the paper.</p>
     </div>
   </section>
 
@@ -119,7 +121,6 @@
     <div class="inner row r-media">
       <div class="col-vis">
         <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
-        <p class="vcap">X-WAM on a button task: it presses the button with 479&nbsp;ms inference, misses it with 26&nbsp;ms, and succeeds again with a longer chunk.</p>
       </div>
       <div class="col-text">
         <div class="kicker">Why it fails</div>
@@ -129,7 +130,6 @@
           <div class="wb"><div class="wl"><b>Slower inference</b><span><i>d</i>&nbsp;=&nbsp;12, <i>E</i>&nbsp;=&nbsp;16 · ends at 28</span></div><div class="wt"><i class="fill slow" style="--v:91.7%"></i></div><div class="wv">91.7%</div></div>
           <div class="wb"><div class="wl"><b>Faster inference</b><span><i>d</i>&nbsp;=&nbsp;4, <i>E</i>&nbsp;=&nbsp;16 · ends at 20</span></div><div class="wt"><i class="fill drop" style="--v:58.3%"></i></div><div class="wv drop">58.3%</div></div>
           <div class="wb"><div class="wl"><b>Faster + FIT</b><span><i>d</i>&nbsp;=&nbsp;4, <i>E</i>&nbsp;=&nbsp;24 · ends at 28</span></div><div class="wt"><i class="fill fit" style="--v:93.3%"></i></div><div class="wv fit">93.3%</div></div>
-          <p class="wcap">X-WAM success on three latency-sensitive RoboCasa tasks, 60 episodes per bar. On LIBERO-10 the same speed-up costs ACT and GR00T 9 points each.</p>
         </div>
       </div>
     </div>
@@ -143,8 +143,7 @@
         <h2>The new chunk starts where the robot never was</h2>
         <p class="sub">While the policy computes, the robot keeps executing the previous chunk. The new chunk was planned from the old state: its first \(d\) actions are skipped, yet the rest of the plan assumes they were executed.</p>
         <p class="sub">FIT shifts the first executed action by half of that gap:</p>
-        <div class="formula">\[ \hat a_d \;\leftarrow\; \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]
-        <div class="fnote">\(\hat a\): new chunk · \(u\): commands sent during inference</div></div>
+        <div class="formula">\[ \hat a_d \;\leftarrow\; \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]</div>
         <p class="readout" id="hx-off"></p>
       </div>
       <div class="col-vis">
@@ -160,7 +159,7 @@
             </label>
             <button type="button" class="play" id="hx-play" aria-label="Pause animation">❚❚</button>
           </div>
-          <p class="legend-line"><span class="lk ink"></span>executed <span class="lk plan"></span>new plan <span class="lk old"></span>previous chunk <span class="note">Illustration.</span></p>
+          <p class="legend-line"><span class="lk ink"></span>executed <span class="lk plan"></span>new plan <span class="lk old"></span>previous chunk</p>
         </div>
       </div>
     </div>
@@ -180,7 +179,7 @@
               <button type="button" data-d="12">d = 12</button>
             </div>
           </div>
-          <p class="legend-line"><span class="lk grey"></span>synchronous \(S(n)\) <span class="lk plan solid"></span>predicted asynchronous \(S(d+E)\) <span class="note">Example curve from the code release.</span></p>
+          <p class="legend-line"><span class="lk grey"></span>synchronous \(S(n)\) <span class="lk plan solid"></span>predicted asynchronous \(S(d+E)\)</p>
         </div>
       </div>
       <div class="col-text">
@@ -228,7 +227,6 @@
         <div class="pick">
           <div class="pick-head"><span>FIT vs. official default</span><span>Success</span><span>Calls</span></div>
           <div id="res-list" role="tablist"></div>
-          <p class="pick-note" id="res-why"></p>
         </div>
       </div>
       <details class="table-fold">
@@ -264,7 +262,6 @@
           <tr class="fit"><td>FIT</td><td><b>17/30</b></td><td><b>37.3</b></td><td><b>20/30</b></td><td><b>27.5</b></td><td><b>19/30</b></td><td><b>41.7</b></td><td><b>62.2%</b></td><td><b>35.5</b></td></tr>
         </tbody>
       </table>
-          <p class="note">Time: mean seconds per trial; timeouts count as 60&nbsp;s.</p>
         </div>
       </div>
     </div>
@@ -284,7 +281,6 @@
           <div><span class="v">2×</span><span class="l">robots per GPU</span></div>
           <div><span class="v">2.5×</span><span class="l">successful tasks<br>per GPU-hour</span></div>
         </div>
-        <p class="vcap">One GPU serving 16 RoboCasa robots with an accelerated X-WAM at 20&nbsp;Hz.</p>
       </div>
     </div>
   </section>
