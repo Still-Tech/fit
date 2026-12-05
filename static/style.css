@@ -194,3 +194,38 @@ pre.code, .bib pre { background: var(--soft); padding: 16px 18px; border-radius:
 .res-row { padding: 7px 10px; }
 .pick-head, .res-row { grid-template-columns: 1fr 74px 52px; }
 .cite-grid { grid-template-columns: 1fr; gap: 28px; }
+
+/* ---------- two-column rows (v16) ---------- */
+:root { --wide: 1240px; }
+.block.row, .block.full, .intro.row { max-width: var(--wide); }
+.row { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 56px; align-items: center; }
+.block.row { padding-top: 96px; }
+.block.row.tight { padding-top: 48px; }
+.block.full { padding-top: 18px; }
+.col-text .sub { font-size: 16.5px; margin-bottom: 14px; }
+.col-text h3 { font-size: 21px; font-weight: 600; color: var(--ink); margin: 0 0 10px; }
+.col-text .formula { text-align: left; margin: 4px 0 6px; }
+.col-text .formula .katex-display { text-align: left; margin: 4px 0; }
+.col-text .formula .katex-display > .katex { text-align: left; }
+.col-text .readout { font-size: 15px; color: var(--text); background: var(--soft); border-radius: 6px; padding: 10px 14px; margin-top: 12px; }
+.col-vis video { border-radius: 6px; }
+.explainer { border: 0; padding: 0; }
+.intro.row { margin: 56px auto 0; padding: 0 24px; text-align: left; align-items: start; }
+.intro .tldr { font-size: 23px; line-height: 1.5; }
+.abs h3 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 4px 0 6px; }
+.abs p { font-size: 14px; line-height: 1.6; color: var(--muted); text-align: justify; margin: 0; }
+#rollouts .thumbs { grid-template-columns: repeat(3, 1fr); gap: 12px 10px; margin-top: 16px; }
+.cap-now { font-size: 15px; color: var(--text); background: var(--soft); border-radius: 6px; padding: 10px 14px; min-height: 4.6em; margin: 0; }
+#sim-video { border-radius: 6px; }
+#results .pick { margin-top: 4px; }
+.vcap { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+#video .col-vis h2 { margin-bottom: 12px; }
+#video { align-items: start; }
+#cite pre { font-size: 12.5px; }
+.demo { max-width: var(--wide); }
+@media (max-width: 960px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .abs p { text-align: left; }
+  .block.row { padding-top: 64px; }
+  .intro .tldr { font-size: 19px; }
+}
