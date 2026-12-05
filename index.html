@@ -18,9 +18,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=29">
-  <script defer src="static/site.js?v=29"></script>
-  <script defer src="static/explain.js?v=29"></script>
+  <link rel="stylesheet" href="static/style.css?v=31">
+  <script defer src="static/site.js?v=31"></script>
+  <script defer src="static/explain.js?v=31"></script>
 </head>
 <body>
 
@@ -79,9 +79,8 @@
   <!-- demos: centered stage -->
   <section id="rollouts" class="band">
     <div class="inner stage">
-      <div class="kicker">Demos</div>
-      <h2>In simulation: fewer calls, fewer failures</h2>
-      <p class="sub center">All methods start from the same state with the same delay. Clips play in turn; pick one to jump.</p>
+      <div class="kicker">Simulation demos</div>
+      <p class="lead">Asynchronous inference lets a robot keep moving while the policy computes its next action chunk. It often <em>lowers</em> success, and a faster model can lower it further. We show why, and fix it without retraining.</p>
       <div class="stage-grid">
       <div class="stage-main">
       <div class="stage-player">
@@ -110,23 +109,13 @@
         </button>
       </div>
       </div>
-      <p class="fine">Example episodes; success rates are from the paper.</p>
+      <p class="fine">All methods start from the same state with the same delay; clips play in turn, pick one to jump. Example episodes; success rates are from the paper.</p>
     </div>
   </section>
 
-  <!-- one-line summary + abstract, bridges demos to method -->
-  <section class="intro band tint" id="intro">
-    <div class="inner row">
-      <div><p class="tldr">Asynchronous inference lets a robot keep moving while the policy computes its next action chunk. It often <em>lowers</em> success, and a faster model can lower it further. We show why, and fix it without retraining.</p></div>
-      <div class="abs">
-        <h3>Abstract</h3>
-        <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a start-point mismatch: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our prefix correction adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps. FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- evidence: media left, text right -->
-  <section id="why" class="band">
+  <section id="why" class="band tint">
     <div class="inner row r-media">
       <div class="col-vis">
         <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
@@ -140,7 +129,7 @@
   </section>
 
   <!-- 01: interactive, tinted band, text left -->
-  <section id="handover" class="band tint">
+  <section id="handover" class="band">
     <div class="inner row r-wide">
       <div class="col-text">
         <div class="kicker">Method · step 1</div>
@@ -171,7 +160,7 @@
   </section>
 
   <!-- method step 2: figure left -->
-  <section id="length" class="band">
+  <section id="length" class="band tint">
     <div class="inner row r-wide flip">
       <div class="col-vis">
         <div class="explainer panel">
@@ -209,14 +198,14 @@
 
 
   <!-- 04: results -->
-  <section id="results" class="band tint">
+  <section id="results" class="band">
     <div class="inner">
       <div class="head-row">
         <div>
           <div class="kicker">Results</div>
           <h2>Six policies, two benchmarks</h2>
         </div>
-        <p class="sub">FIT reaches higher success than each policy’s official default, or similar success with fewer inference calls. Select a policy.</p>
+        <p class="sub">FIT reaches higher success than each policy’s official default, or similar success with fewer inference calls. Policies cycle on their own; select one to jump.</p>
       </div>
       <div class="row r-chart">
         <figure class="chart chart-card">
@@ -226,6 +215,7 @@
             <span><i class="k def"></i>Official default</span>
             <span><i class="k prior"></i>Prior methods</span>
             <span><i class="k conc"></i>Concurrent work</span>
+            <span><i class="k shade"></i>Worse than FIT on both axes</span>
           </div>
         </figure>
         <div class="pick">
@@ -243,7 +233,7 @@
   </section>
 
   <!-- real robot numbers: own page -->
-  <section id="real" class="band">
+  <section id="real" class="band tint">
     <div class="inner">
       <div class="real-row">
         <div class="real-head">

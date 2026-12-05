@@ -104,6 +104,7 @@
     g += `<text class="axis-title" transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">success (%) ↑</text>`;
     // dominated region of FIT: at least as many calls and no higher success
     const fit = pts.find((p) => p.m.kind === 'fit');
+    g += `<rect x="${X(fit.v[1])}" y="${Y(fit.v[0])}" width="${W - m.r - X(fit.v[1])}" height="${H - m.b - Y(fit.v[0])}" fill="#d9731f" opacity=".13"/>`;
     g += `<line x1="${X(fit.v[1])}" x2="${W - m.r}" y1="${Y(fit.v[0])}" y2="${Y(fit.v[0])}" stroke="#d9731f" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
     g += `<line x1="${X(fit.v[1])}" x2="${X(fit.v[1])}" y1="${Y(fit.v[0])}" y2="${H - m.b}" stroke="#d9731f" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
     // points
@@ -172,11 +173,38 @@
         `<span class="ds ${ds >= 0 ? 'up' : 'dn'}">${sgn(ds, 1)}<small> pp</small></span>` +
         `<span class="dc ${dc <= 0 ? 'up' : 'dn'}">${sgn(dc, 0)}<small>%</small></span></button>`;
     }).join('');
+    list.querySelectorAll('.res-row').forEach((r) => { const i = document.createElement('i'); i.className = 'bar'; r.appendChild(i); });
+    // auto-advance through the six policies while the chart is on screen; a click restarts the clock
+    const DWELL = 4200;
+    let cur = 0, t0 = performance.now(), visible = false, hover = false;
+    const box = list.closest('.row') || list;
+    const show = (i) => {
+      cur = i; t0 = performance.now(); box.dataset.el = 0;
+      list.querySelectorAll('.bar').forEach((x) => { x.style.width = '0'; });
+      const svg = document.getElementById('res-chart');
+      svg.classList.add('swap');
+      setTimeout(() => { drawChart(i); svg.classList.remove('swap'); }, 160);
+    };
     list.addEventListener('click', (e) => {
       const b = e.target.closest('.res-row');
-      if (b) drawChart(+b.dataset.i);
+      if (b) show(+b.dataset.i);
     });
-    drawChart(0);
+    box.addEventListener('mouseenter', () => { hover = true; });
+    box.addEventListener('mouseleave', () => { hover = false; t0 = performance.now() - (+box.dataset.el || 0); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; t0 = performance.now(); }, { threshold: 0.4 }).observe(box);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tick = () => {
+      const el = performance.now() - t0;
+      if (hover || !visible || reduce) { t0 = performance.now() - (+box.dataset.el || 0); }
+      else {
+        box.dataset.el = el;
+        const bar = list.querySelector('.res-row.on .bar');
+        if (bar) bar.style.width = Math.min(100, el / DWELL * 100) + '%';
+        if (el >= DWELL) show((cur + 1) % POLICIES.length);
+      }
+      setTimeout(tick, 50);
+    };
+    drawChart(0); tick();
   }
 
   // ---------- videos: play only while visible ----------

@@ -437,3 +437,16 @@ table.res tr.fit td:first-child, table.real tr.fit td:first-child { box-shadow: 
   .stage-grid .thumb img { width: 100%; }
   #rollouts .stage-grid .thumbs.strip { flex-basis: calc(clamp(64px, 11vh, 112px) + 148px); gap: clamp(4px, 1vh, 10px); }
 }
+
+/* ================= v30 ================= */
+#rollouts .lead { font-family: var(--serif); font-size: clamp(22px, 3.3vh, 32px); line-height: 1.25; color: var(--ink); max-width: 1000px; margin: 0 auto clamp(16px, 3vh, 30px); }
+#rollouts .lead em { color: var(--fit); }
+.chart-card { background: #fff; border-radius: 14px; padding: 18px 20px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.06); border: 1px solid rgba(0,0,0,.05); margin: 0; }
+.chart .grid line { stroke: #ececec; }
+.k.shade { width: 14px; height: 10px; background: rgba(217,115,31,.18); border: 1px dashed rgba(217,115,31,.6); border-radius: 2px; }
+#res-chart { transition: opacity .16s ease; }
+#res-chart.swap { opacity: 0; }
+.res-row { position: relative; }
+.res-row .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--fit); border-radius: 2px; }
+.res-row.on { background: #fdf0e3; }
+@media (max-width: 960px) { #rollouts .lead { font-size: 21px; } }
