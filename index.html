@@ -18,9 +18,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=18">
-  <script defer src="static/site.js?v=18"></script>
-  <script defer src="static/explain.js?v=18"></script>
+  <link rel="stylesheet" href="static/style.css?v=21">
+  <script defer src="static/site.js?v=21"></script>
+  <script defer src="static/explain.js?v=21"></script>
 </head>
 <body>
 
@@ -72,92 +72,106 @@
     </div>
   </section>
 
-  <section class="intro row">
-    <div class="col-text"><p class="tldr">Asynchronous inference lets a robot keep moving while the policy computes its next action chunk. It often <em>lowers</em> success, and a faster model can lower it further. We show why, and fix it without retraining.</p></div>
-    <div class="col-vis abs">
-      <h3>Abstract</h3>
-      <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a start-point mismatch: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our prefix correction adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps. FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
-    </div>
-  </section>
-
-  <!-- ===== 1. problem + correction ===== -->
-  <section id="handover" class="block row">
-    <div class="col-text">
-      <div class="num">1</div>
-      <h2>The new chunk starts where the robot never was</h2>
-      <p class="sub">While the policy computes, the robot keeps executing the previous chunk. The new chunk was planned from the old state, so its first \(d\) actions are already in the past and are skipped, yet the rest of the plan assumes they were executed.</p>
-      <p class="sub">FIT shifts the first executed action by half of that gap:</p>
-      <div class="formula">\[ \hat a_d \;\leftarrow\; \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]
-        <div class="fnote">\(\hat a\): new chunk · \(u\): commands sent during inference</div></div>
-      <p class="readout" id="hx-off"></p>
-    </div>
-    <div class="col-vis">
-      <div class="explainer">
-        <svg id="hx-svg" role="img" aria-label="Planned versus executed trajectory around the chunk hand-over"></svg>
-        <div class="controls">
-          <div class="seg" id="hx-mode">
-            <button type="button" data-mode="naive" class="on">Naive async</button>
-            <button type="button" data-mode="fit">With FIT correction</button>
-          </div>
-          <label class="slider">Delay <i>d</i> = <output id="hx-dval">5</output>
-            <input id="hx-d" type="range" min="1" max="8" step="1" value="5">
-          </label>
-        </div>
-        <p class="legend-line"><span class="lk ink"></span>executed <span class="lk plan"></span>new plan <span class="lk old"></span>previous chunk <span class="note">Illustration.</span></p>
+  <section class="intro">
+    <div class="inner row">
+      <div><p class="tldr">Asynchronous inference lets a robot keep moving while the policy computes its next action chunk. It often <em>lowers</em> success, and a faster model can lower it further. We show why, and fix it without retraining.</p></div>
+      <div class="abs">
+        <h3>Abstract</h3>
+        <p>Large pretrained visuomotor policies are advancing rapidly, but inference latency limits their deployment in the real world. Asynchronous inference overlaps policy computation with robot execution, yet it can underperform synchronous execution, and faster inference can lower success further. We trace this gap to a start-point mismatch: the arriving chunk assumes its skipped prefix was executed, while the robot followed the previous chunk. Our prefix correction adjusts the first executed increment using the displacement difference between that prefix and the commands issued during inference. After correction, asynchronous success follows the synchronous success curve at \(d+E\), where \(d\) is inference delay and \(E\) is execution length, both in control steps. FIT applies this correction without retraining and selects the longest execution length with near-optimal success predicted by this curve. Because shorter delays permit longer execution at the same predicted success, the curve and measured latency also determine how many robots can share a GPU. Across six policies on LIBERO-10 and RoboCasa, FIT reduces the per-delay-step slope of the success gap to the synchronous curve by 85%. On RoboCasa, FIT raises a world action model’s success by 6.3 percentage points over the official default with 21% fewer inference calls. On a shared GPU, FIT serves twice as many robots as the official default.</p>
       </div>
     </div>
   </section>
 
-  <section class="block row tight">
-    <div class="col-text">
-      <h3>A faster model can do worse</h3>
-      <p class="sub">The same world action model presses the button with 479&nbsp;ms inference but misses it with 26&nbsp;ms. Executing a longer chunk, as FIT selects, restores success.</p>
-    </div>
-    <div class="col-vis">
-      <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
+  <!-- 01: interactive, tinted band, text left -->
+  <section id="handover" class="band tint">
+    <div class="inner row r-wide">
+      <div class="col-text">
+        <div class="num">1</div>
+        <h2>The new chunk starts where the robot never was</h2>
+        <p class="sub">While the policy computes, the robot keeps executing the previous chunk. The new chunk was planned from the old state: its first \(d\) actions are skipped, yet the rest of the plan assumes they were executed.</p>
+        <p class="sub">FIT shifts the first executed action by half of that gap:</p>
+        <div class="formula">\[ \hat a_d \;\leftarrow\; \hat a_d+\tfrac12\sum_{j&lt;d}\big(\hat a_j-u_j\big) \]
+        <div class="fnote">\(\hat a\): new chunk · \(u\): commands sent during inference</div></div>
+        <p class="readout" id="hx-off"></p>
+      </div>
+      <div class="col-vis">
+        <div class="explainer panel">
+          <svg id="hx-svg" role="img" aria-label="Planned versus executed trajectory around the chunk hand-over"></svg>
+          <div class="controls">
+            <div class="seg" id="hx-mode">
+              <button type="button" data-mode="naive" class="on">Naive async</button>
+              <button type="button" data-mode="fit">With FIT correction</button>
+            </div>
+            <label class="slider">Delay <i>d</i> = <output id="hx-dval">5</output>
+              <input id="hx-d" type="range" min="1" max="8" step="1" value="5">
+            </label>
+            <button type="button" class="play" id="hx-play" aria-label="Pause animation">❚❚</button>
+          </div>
+          <p class="legend-line"><span class="lk ink"></span>executed <span class="lk plan"></span>new plan <span class="lk old"></span>previous chunk <span class="note">Illustration.</span></p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ===== 2. choose E ===== -->
-  <section id="length" class="block row">
-    <div class="col-text">
-      <div class="num">2</div>
-      <h2>Delay acts like executing \(d\) more steps</h2>
-      <p class="sub">After the correction, asynchronous success at delay \(d\) and execution length \(E\) matches synchronous success at \(d+E\). One synchronous test is therefore enough: FIT shifts the curve by \(d\) and executes the longest chunk that stays near the best.</p>
-      <div class="formula">\[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\} \]</div>
-      <p class="readout" id="ce-out"></p>
-      <details class="measured">
+  <!-- evidence: media left, text right -->
+  <section class="band">
+    <div class="inner row r-media">
+      <div class="col-vis">
+        <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
+      </div>
+      <div class="col-text">
+        <p class="eyebrow">Same model, same task</p>
+        <h3 class="big">A faster model can do worse.</h3>
+        <p class="sub">X-WAM presses the button with 479&nbsp;ms inference but misses it with 26&nbsp;ms. Executing a longer chunk, as FIT selects, restores success.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02: interactive, tinted band, figure left -->
+  <section id="length" class="band tint">
+    <div class="inner row r-wide flip">
+      <div class="col-vis">
+        <div class="explainer panel">
+          <svg id="ce-svg" role="img" aria-label="Choosing the execution length from the synchronous success curve"></svg>
+          <div class="controls">
+            <div class="seg" id="ce-d">
+              <button type="button" data-d="0">d = 0</button>
+              <button type="button" data-d="4">d = 4</button>
+              <button type="button" data-d="8" class="on">d = 8</button>
+              <button type="button" data-d="12">d = 12</button>
+            </div>
+          </div>
+          <p class="legend-line"><span class="lk grey"></span>synchronous \(S(n)\) <span class="lk plan solid"></span>predicted asynchronous \(S(d+E)\) <span class="note">Example curve from the code release.</span></p>
+        </div>
+      </div>
+      <div class="col-text">
+        <div class="num">2</div>
+        <h2>Delay acts like executing \(d\) more steps</h2>
+        <p class="sub">After the correction, asynchronous success at delay \(d\) and execution length \(E\) matches synchronous success at \(d+E\). One synchronous test is enough: FIT shifts the curve by \(d\) and executes the longest chunk that stays near the best.</p>
+        <div class="formula">\[ E(d)=\max\{E:\ \hat S(d+E)\ge \text{best}-1\,\mathrm{SE}\} \]</div>
+        <p class="readout" id="ce-out"></p>
+        <details class="measured">
       <summary>Measured on six policies</summary>
       <figure>
         <img src="static/img/fig-law.png" alt="Gap to S(d+E) versus delay, and measured versus predicted success" loading="lazy">
         <figcaption>(a) Success minus \(S(d+E)\): −1.76 points per delay step without the correction, −0.27 with it. (b) At new operating points, \(S(d+E)\) predicts success with 4.0-point RMSE (\(S(E)\): 8.8).</figcaption>
       </figure>
     </details>
-    </div>
-    <div class="col-vis">
-      <div class="explainer">
-        <svg id="ce-svg" role="img" aria-label="Choosing the execution length from the synchronous success curve"></svg>
-        <div class="controls">
-          <div class="seg" id="ce-d">
-            <button type="button" data-d="0">d = 0</button>
-            <button type="button" data-d="4">d = 4</button>
-            <button type="button" data-d="8" class="on">d = 8</button>
-            <button type="button" data-d="12">d = 12</button>
-          </div>
-        </div>
-        <p class="legend-line"><span class="lk grey"></span>synchronous \(S(n)\) <span class="lk plan solid"></span>predicted asynchronous \(S(d+E)\) <span class="note">Example curve from the code release.</span></p>
       </div>
     </div>
   </section>
 
-  <!-- ===== rollouts ===== -->
-  <section id="rollouts" class="block row">
-    <div class="col-text">
+  <!-- 03: centered stage -->
+  <section id="rollouts" class="band">
+    <div class="inner stage">
       <div class="num">3</div>
       <h2>In simulation: fewer calls, fewer failures</h2>
-      <p class="sub">Each clip compares methods from the same initial state under the same delay.</p>
-      <p class="cap-now"><span id="sim-cap"><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</span></p>
-      <div class="thumbs" role="tablist">
+      <p class="sub center">Each clip compares methods from the same initial state under the same delay. Clips advance on their own; select one to jump.</p>
+      <div class="stage-player">
+        <video id="sim-video" muted playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
+      </div>
+      <p class="stage-cap" id="sim-cap"><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</p>
+      <div class="thumbs strip" role="tablist">
         <button class="thumb on" type="button" role="tab" data-clip="act-libero" data-cap="&lt;b&gt;ACT, LIBERO-10, 8-step delay.&lt;/b&gt; Naive asynchronous execution and TE fail; FIT finishes in 12.0&amp;nbsp;s (synchronous: 15.8&amp;nbsp;s).">
           <img src="static/img/act-libero.jpg" alt="" loading="lazy"><span class="t1">LIBERO-10</span><span class="t2">ACT · 8-step delay</span>
         </button>
@@ -179,51 +193,50 @@
       </div>
       <p class="fine">Example episodes; success rates are from the paper.</p>
     </div>
-    <div class="col-vis">
-      <video id="sim-video" data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
-    </div>
   </section>
 
-  <!-- ===== results ===== -->
-  <section id="results" class="block row">
-    <div class="col-text">
-      <div class="num">4</div>
-      <h2>Six policies, two benchmarks</h2>
-      <p class="sub">FIT reaches higher success than each policy’s official default, or similar success with fewer inference calls. Select a policy.</p>
-      <div class="pick">
-        <div class="pick-head"><span>FIT vs. official default</span><span>Success</span><span>Calls</span></div>
-        <div id="res-list" role="tablist"></div>
-        <p class="pick-note" id="res-why"></p>
-      </div>
-    </div>
-    <div class="col-vis">
-      <figure class="chart chart-card">
-        <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
-        <div class="legend">
-          <span><i class="k fit"></i>FIT</span>
-          <span><i class="k def"></i>Official default</span>
-          <span><i class="k prior"></i>Prior methods</span>
-          <span><i class="k conc"></i>Concurrent work</span>
+  <!-- 04: results -->
+  <section id="results" class="band">
+    <div class="inner">
+      <div class="head-row">
+        <div>
+          <div class="num">4</div>
+          <h2>Six policies, two benchmarks</h2>
         </div>
-      </figure>
-    </div>
-  </section>
-  <section class="block full">
-    <details class="table-fold">
+        <p class="sub">FIT reaches higher success than each policy’s official default, or similar success with fewer inference calls. Select a policy.</p>
+      </div>
+      <div class="row r-chart">
+        <figure class="chart chart-card">
+          <svg id="res-chart" role="img" aria-label="Success versus equivalent inference calls per episode"></svg>
+          <div class="legend">
+            <span><i class="k fit"></i>FIT</span>
+            <span><i class="k def"></i>Official default</span>
+            <span><i class="k prior"></i>Prior methods</span>
+            <span><i class="k conc"></i>Concurrent work</span>
+          </div>
+        </figure>
+        <div class="pick">
+          <div class="pick-head"><span>FIT vs. official default</span><span>Success</span><span>Calls</span></div>
+          <div id="res-list" role="tablist"></div>
+          <p class="pick-note" id="res-why"></p>
+        </div>
+      </div>
+      <details class="table-fold">
       <summary>Full table</summary>
       <div class="table-wrap"><table class="res" id="res-table"></table></div>
       <p class="note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
     </details>
-  </section>
 
-  <section id="real" class="block row tight">
-    <div class="col-text">
-      <h3>On the real robot</h3>
-      <p class="sub">ACT on a UR7e arm with an 8-step delay, 30 trials per task. FIT finishes sooner on every task and succeeds at least as often.</p>
-      <p class="note">Time: mean seconds per trial; timeouts count as 60&nbsp;s.</p>
-    </div>
-    <div class="col-vis">
-      <div class="table-wrap">
+      <div class="real-row" id="real">
+        <div class="real-head">
+          <h3>On the real robot</h3>
+          <p class="sub">ACT on a UR7e arm, 8-step delay, 30 trials per task. FIT finishes sooner on every task and succeeds at least as often.</p>
+          <div class="bignums">
+            <div><span class="v">62.2%</span><span class="l">success<br>(default 54.4%)</span></div>
+            <div><span class="v">35.5&nbsp;s</span><span class="l">per trial<br>(default 42.4&nbsp;s)</span></div>
+          </div>
+        </div>
+        <div class="table-wrap">
       <table class="real">
         <thead>
           <tr><th rowspan="2"></th><th colspan="2">Bread</th><th colspan="2">Button</th><th colspan="2">Cup</th><th colspan="2">Overall</th></tr>
@@ -235,33 +248,53 @@
           <tr class="fit"><td>FIT</td><td><b>17/30</b></td><td><b>37.3</b></td><td><b>20/30</b></td><td><b>27.5</b></td><td><b>19/30</b></td><td><b>41.7</b></td><td><b>62.2%</b></td><td><b>35.5</b></td></tr>
         </tbody>
       </table>
+          <p class="note">Time: mean seconds per trial; timeouts count as 60&nbsp;s.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== serving ===== -->
-  <section id="serving" class="block row">
-    <div class="col-text">
-      <div class="num">5</div>
-      <h2>Twice as many robots per GPU</h2>
-      <p class="sub">The same curve says how long each robot can run between calls, and so how many robots one GPU can serve. With FIT, a shared GPU serves 2× as many robots as with the official default and completes 2.5× as many tasks per GPU-hour.</p>
-    </div>
-    <div class="col-vis">
-      <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg"><source src="static/video/robots16.mp4" type="video/mp4"></video>
-      <p class="vcap">One GPU serving 16 RoboCasa robots with an accelerated X-WAM at 20&nbsp;Hz.</p>
+  <!-- 05: dark band -->
+  <section id="serving" class="band dark">
+    <div class="inner row r-media">
+      <div class="col-vis">
+        <video data-auto muted loop playsinline preload="none" poster="static/img/robots16.jpg"><source src="static/video/robots16.mp4" type="video/mp4"></video>
+      </div>
+      <div class="col-text">
+        <div class="num">5</div>
+        <h2>Twice as many robots per GPU</h2>
+        <p class="sub">The same curve says how long each robot can run between calls, and so how many robots one GPU can serve.</p>
+        <div class="bignums">
+          <div><span class="v">2×</span><span class="l">robots per GPU</span></div>
+          <div><span class="v">2.5×</span><span class="l">successful tasks<br>per GPU-hour</span></div>
+        </div>
+        <p class="vcap">One GPU serving 16 RoboCasa robots with an accelerated X-WAM at 20&nbsp;Hz.</p>
+      </div>
     </div>
   </section>
 
-  <!-- ===== video + code + cite ===== -->
-  <section id="video" class="block row">
-    <div class="col-text" id="cite">
-      <h2>Code</h2>
-      <p class="sub">NumPy implementation of the planner and the correction: <a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async</a></p>
-<pre class="code">pip install git+https://github.com/Detachm/fit-async
+  <!-- video, then code + cite -->
+  <section id="video" class="band">
+    <div class="inner stage">
+      <h2>Video</h2>
+      <div class="stage-player">
+        <video controls playsinline preload="none" poster="static/img/fit-video.jpg"><source src="static/video/fit-video.mp4" type="video/mp4"></video>
+      </div>
+    </div>
+  </section>
+
+  <section id="cite" class="band">
+    <div class="inner row r-even">
+      <div>
+        <h3>Code</h3>
+        <p class="sub">NumPy implementation of the planner and the correction: <a href="https://github.com/Detachm/fit-async">github.com/Detachm/fit-async</a></p>
+        <pre class="code">pip install git+https://github.com/Detachm/fit-async
 fit plan --curve sync_curve.csv \
          --request-time 0.6 --control-hz 20</pre>
-      <h2 id="bibtex" style="margin-top:28px">BibTeX</h2>
-      <div class="bib">
+      </div>
+      <div id="bibtex">
+        <h3>BibTeX</h3>
+        <div class="bib">
           <button class="copy" id="copy-bib" type="button">Copy</button>
 <pre id="bibtex-text">@article{liu2026fit,
   title   = {Fitting Execution Length to Inference
@@ -272,10 +305,7 @@ fit plan --curve sync_curve.csv \
   year    = {2026}
 }</pre>
         </div>
-    </div>
-    <div class="col-vis">
-      <h2>Video</h2>
-      <video controls playsinline preload="none" poster="static/img/fit-video.jpg"><source src="static/video/fit-video.mp4" type="video/mp4"></video>
+      </div>
     </div>
   </section>
 

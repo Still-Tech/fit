@@ -233,20 +233,38 @@
   }
 
 
-  // ---------- simulation clip viewer ----------
+  // ---------- simulation clip viewer: advances on its own ----------
   function initViewer() {
     const v = document.getElementById('sim-video'), cap = document.getElementById('sim-cap');
     if (!v) return;
-    document.querySelectorAll('.thumbs .thumb').forEach((b) => b.addEventListener('click', () => {
-      if (b.classList.contains('on')) return;
-      document.querySelectorAll('.thumbs .thumb').forEach((x) => x.classList.toggle('on', x === b));
-      const k = b.dataset.clip;
-      v.poster = 'static/img/' + k + '.jpg';
-      v.querySelector('source').src = 'static/video/' + k + '.mp4';
+    const thumbs = [...document.querySelectorAll('.thumbs .thumb')];
+    thumbs.forEach((b) => { const bar = document.createElement('i'); bar.className = 'bar'; b.appendChild(bar); });
+    let cur = 0, visible = false;
+    const select = (n, play) => {
+      cur = (n + thumbs.length) % thumbs.length;
+      const b = thumbs[cur], key = b.dataset.clip;
+      thumbs.forEach((x) => { x.classList.toggle('on', x === b); x.querySelector('.bar').style.width = '0'; });
+      v.poster = 'static/img/' + key + '.jpg';
+      v.querySelector('source').src = 'static/video/' + key + '.mp4';
       v.load();
-      v.play().catch(() => {});
       cap.innerHTML = b.dataset.cap;
-    }));
+      if (play) v.play().catch(() => {});
+    };
+    thumbs.forEach((b, n) => b.addEventListener('click', () => select(n, true)));
+    let advancing = false;
+    const next = () => { if (advancing) return; advancing = true; select(cur + 1, visible); setTimeout(() => { advancing = false; }, 800); };
+    v.addEventListener('ended', next);
+    v.addEventListener('timeupdate', () => {
+      if (!v.duration) return;
+      thumbs[cur].querySelector('.bar').style.width = (100 * v.currentTime / v.duration).toFixed(1) + '%';
+      if (v.duration - v.currentTime < 0.12 && !v.paused) next();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => es.forEach((e) => {
+        visible = e.isIntersecting;
+        if (visible) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+      }), { threshold: 0.3 }).observe(v);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => { initExplorer(); initVideos(); initUI(); initViewer(); });
