@@ -18,9 +18,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=25">
-  <script defer src="static/site.js?v=25"></script>
-  <script defer src="static/explain.js?v=25"></script>
+  <link rel="stylesheet" href="static/style.css?v=29">
+  <script defer src="static/site.js?v=29"></script>
+  <script defer src="static/explain.js?v=29"></script>
 </head>
 <body>
 
@@ -81,11 +81,14 @@
     <div class="inner stage">
       <div class="kicker">Demos</div>
       <h2>In simulation: fewer calls, fewer failures</h2>
-      <p class="sub center">Each clip compares methods from the same initial state under the same delay. Clips advance on their own; select one to jump.</p>
+      <p class="sub center">All methods start from the same state with the same delay. Clips play in turn; pick one to jump.</p>
+      <div class="stage-grid">
+      <div class="stage-main">
       <div class="stage-player">
         <video id="sim-video" muted playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
       </div>
       <p class="stage-cap" id="sim-cap"><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</p>
+      </div>
       <div class="thumbs strip" role="tablist">
         <button class="thumb on" type="button" role="tab" data-clip="act-libero" data-cap="&lt;b&gt;ACT, LIBERO-10, 8-step delay.&lt;/b&gt; Naive asynchronous execution and TE fail; FIT finishes in 12.0&amp;nbsp;s (synchronous: 15.8&amp;nbsp;s).">
           <img src="static/img/act-libero.jpg" alt="" loading="lazy"><span class="t1">LIBERO-10</span><span class="t2">ACT · 8-step delay</span>
@@ -106,6 +109,7 @@
           <img src="static/img/dyn-goal5.jpg" alt="" loading="lazy"><span class="t1">Plate</span><span class="t2">Moving objects · π0.5</span>
         </button>
       </div>
+      </div>
       <p class="fine">Example episodes; success rates are from the paper.</p>
     </div>
   </section>
@@ -122,7 +126,7 @@
   </section>
 
   <!-- evidence: media left, text right -->
-  <section class="band">
+  <section id="why" class="band">
     <div class="inner row r-media">
       <div class="col-vis">
         <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
@@ -235,10 +239,16 @@
       <div class="table-wrap"><table class="res" id="res-table"></table></div>
       <p class="note">Success (%) and cost-weighted equivalent inference calls per episode, averaged over delays. Bold: best among the official default, prior methods and FIT. † call-count midpoint (±1 call); ‡ adapted to asynchronous execution. TE: temporal ensembling; RTC: real-time chunking.</p>
     </details>
+    </div>
+  </section>
 
-      <div class="real-row" id="real">
+  <!-- real robot numbers: own page -->
+  <section id="real" class="band">
+    <div class="inner">
+      <div class="real-row">
         <div class="real-head">
-          <h3>On the real robot</h3>
+          <div class="kicker">Real robot</div>
+          <h2>On the real robot</h2>
           <p class="sub">ACT on a UR7e arm, 8-step delay, 30 trials per task. FIT finishes sooner on every task and succeeds at least as often.</p>
           <div class="bignums">
             <div><span class="v">62.2%</span><span class="l">success<br>(default 54.4%)</span></div>

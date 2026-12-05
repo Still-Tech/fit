@@ -286,6 +286,30 @@
       demo.style.maxWidth = Math.max(520, Math.min(maxW, w)) + 48 + 'px';
     }
   }
+  // every band = one screen: shrink its elastic media until the content fits the window
+  const ELASTIC = { rollouts: ['.stage-main'], why: ['.col-vis video'], handover: ['.explainer.panel'],
+    length: ['.explainer.panel'], results: ['.chart-card'], serving: ['.col-vis video'], video: ['.stage-player'] };
+  function fitBands() {
+    const desk = window.innerWidth > 960;
+    Object.keys(ELASTIC).forEach((id) => {
+      const band = document.getElementById(id); if (!band) return;
+      const els = ELASTIC[id].map((q) => band.querySelector(q)).filter(Boolean);
+      els.forEach((e) => { e.style.maxWidth = ''; e.classList.toggle('elastic', desk); });
+      if (!desk || !els.length) return;
+      const inner = band.querySelector('.inner'), cs = getComputedStyle(band);
+      const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      for (let i = 0; i < 6; i++) {
+        const over = inner.offsetHeight + pad - window.innerHeight;
+        if (over <= 1) break;
+        const w = els[0].getBoundingClientRect().width;
+        const h = els.reduce((a, e) => a + e.getBoundingClientRect().height, 0);
+        if (!w || !h) break;
+        const nw = Math.max(380, Math.floor(w - over * (w / h) - 2));
+        if (nw >= w - 1) break;
+        els.forEach((e) => { e.style.maxWidth = nw + 'px'; });
+      }
+    });
+  }
   function reveal() {
     const sel = ['.intro .row > *', '.band .row > *', '.stage > *:not(.num)', '.stage .num', '.head-row > *', '.r-chart > *', '.real-row > *', '.table-fold'];
     const els = [];
@@ -309,10 +333,10 @@
       const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
     };
-    const refit = () => { fitHero(); jump(); };
+    const refit = () => { fitHero(); fitBands(); jump(); };
     refit(); reveal();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     window.addEventListener('load', () => { refit(); setTimeout(jump, 120); });
-    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitHero, 60); });
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { fitHero(); fitBands(); }, 60); });
   });
 })();
