@@ -18,8 +18,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=10">
-  <script defer src="static/site.js?v=10"></script>
+  <link rel="stylesheet" href="static/style.css?v=11">
+  <script defer src="static/site.js?v=11"></script>
 </head>
 <body>
 
@@ -72,32 +72,33 @@
 
   <section id="rollouts">
     <h2>Simulation Rollouts</h2>
-    <p class="lead">Each clip compares methods from the same initial state under the same inference delay. Clips are example episodes; success rates are from the paper.</p>
-    <div class="grid2">
+    <p class="lead">Each clip compares methods from the same initial state under the same inference delay. Select a clip below.</p>
+    <div class="viewer">
       <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
-        <figcaption><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</figcaption>
+        <video id="sim-video" data-auto muted loop playsinline preload="none" poster="static/img/act-libero.jpg"><source src="static/video/act-libero.mp4" type="video/mp4"></video>
+        <figcaption id="sim-cap"><b>ACT, LIBERO-10, 8-step delay.</b> Naive asynchronous execution and TE fail; FIT finishes in 12.0&nbsp;s (synchronous: 15.8&nbsp;s).</figcaption>
       </figure>
-      <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/act-moving.jpg"><source src="static/video/act-moving.mp4" type="video/mp4"></video>
-        <figcaption><b>ACT, moving target (2&nbsp;cm/s), 12-step delay.</b> Asynchronous execution fails without the correction and succeeds with it.</figcaption>
-      </figure>
-      <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-kettle.jpg"><source src="static/video/rc365-kettle.mp4" type="video/mp4"></video>
-        <figcaption><b>π0.5, RoboCasa365, 150&nbsp;ms delay.</b> The official default (\(E=5\)) fails after 90 calls; FIT (\(E=27\)) succeeds with 6.</figcaption>
-      </figure>
-      <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/rc365-microwave.jpg"><source src="static/video/rc365-microwave.mp4" type="video/mp4"></video>
-        <figcaption><b>π0.5, RoboCasa365, 150&nbsp;ms delay.</b> The official default fails after 90 calls; FIT succeeds with 5.</figcaption>
-      </figure>
-      <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal4.jpg"><source src="static/video/dyn-goal4.mp4" type="video/mp4"></video>
-        <figcaption><b>π0.5, LIBERO with moving objects, 150&nbsp;ms delay.</b> The official default (\(E=5\)) fails after 120 calls; FIT (\(E=7\)) succeeds with 17.</figcaption>
-      </figure>
-      <figure>
-        <video data-auto muted loop playsinline preload="none" poster="static/img/dyn-goal5.jpg"><source src="static/video/dyn-goal5.mp4" type="video/mp4"></video>
-        <figcaption><b>π0.5, LIBERO with moving objects, 150&nbsp;ms delay.</b> The official default fails after 120 calls; FIT succeeds with 15.</figcaption>
-      </figure>
+      <div class="thumbs" role="tablist">
+        <button class="thumb on" type="button" role="tab" data-clip="act-libero" data-cap="&lt;b&gt;ACT, LIBERO-10, 8-step delay.&lt;/b&gt; Naive asynchronous execution and TE fail; FIT finishes in 12.0&amp;nbsp;s (synchronous: 15.8&amp;nbsp;s).">
+          <img src="static/img/act-libero.jpg" alt="" loading="lazy"><span class="t1">LIBERO-10</span><span class="t2">ACT · 8-step delay</span>
+        </button>
+        <button class="thumb" type="button" role="tab" data-clip="act-moving" data-cap="&lt;b&gt;ACT, moving target (2&amp;nbsp;cm/s), 12-step delay.&lt;/b&gt; Asynchronous execution fails without the prefix correction and succeeds with it.">
+          <img src="static/img/act-moving.jpg" alt="" loading="lazy"><span class="t1">Moving target</span><span class="t2">ACT · 12-step delay</span>
+        </button>
+        <button class="thumb" type="button" role="tab" data-clip="rc365-kettle" data-cap="&lt;b&gt;π0.5, RoboCasa365, 150&amp;nbsp;ms delay.&lt;/b&gt; The official default (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;5) fails after 90 calls; FIT (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;27) succeeds with 6.">
+          <img src="static/img/rc365-kettle.jpg" alt="" loading="lazy"><span class="t1">Kettle</span><span class="t2">RoboCasa365 · π0.5</span>
+        </button>
+        <button class="thumb" type="button" role="tab" data-clip="rc365-microwave" data-cap="&lt;b&gt;π0.5, RoboCasa365, 150&amp;nbsp;ms delay.&lt;/b&gt; The official default (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;5) fails after 90 calls; FIT (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;27) succeeds with 5.">
+          <img src="static/img/rc365-microwave.jpg" alt="" loading="lazy"><span class="t1">Microwave</span><span class="t2">RoboCasa365 · π0.5</span>
+        </button>
+        <button class="thumb" type="button" role="tab" data-clip="dyn-goal4" data-cap="&lt;b&gt;π0.5, LIBERO with moving objects, 150&amp;nbsp;ms delay.&lt;/b&gt; The official default (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;5) fails after 120 calls; FIT (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;7) succeeds with 17.">
+          <img src="static/img/dyn-goal4.jpg" alt="" loading="lazy"><span class="t1">Bowl</span><span class="t2">Moving objects · π0.5</span>
+        </button>
+        <button class="thumb" type="button" role="tab" data-clip="dyn-goal5" data-cap="&lt;b&gt;π0.5, LIBERO with moving objects, 150&amp;nbsp;ms delay.&lt;/b&gt; The official default (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;5) fails after 120 calls; FIT (&lt;i&gt;E&lt;/i&gt;&amp;nbsp;=&amp;nbsp;7) succeeds with 15.">
+          <img src="static/img/dyn-goal5.jpg" alt="" loading="lazy"><span class="t1">Plate</span><span class="t2">Moving objects · π0.5</span>
+        </button>
+      </div>
+      <p class="fine">Clips are example episodes; success rates are from the paper.</p>
     </div>
   </section>
 

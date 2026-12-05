@@ -232,5 +232,22 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => { initExplorer(); initVideos(); initUI(); });
+
+  // ---------- simulation clip viewer ----------
+  function initViewer() {
+    const v = document.getElementById('sim-video'), cap = document.getElementById('sim-cap');
+    if (!v) return;
+    document.querySelectorAll('.thumbs .thumb').forEach((b) => b.addEventListener('click', () => {
+      if (b.classList.contains('on')) return;
+      document.querySelectorAll('.thumbs .thumb').forEach((x) => x.classList.toggle('on', x === b));
+      const k = b.dataset.clip;
+      v.poster = 'static/img/' + k + '.jpg';
+      v.querySelector('source').src = 'static/video/' + k + '.mp4';
+      v.load();
+      v.play().catch(() => {});
+      cap.innerHTML = b.dataset.cap;
+    }));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { initExplorer(); initVideos(); initUI(); initViewer(); });
 })();
