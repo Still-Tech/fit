@@ -18,9 +18,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
-  <link rel="stylesheet" href="static/style.css?v=31">
-  <script defer src="static/site.js?v=31"></script>
-  <script defer src="static/explain.js?v=31"></script>
+  <link rel="stylesheet" href="static/style.css?v=33">
+  <script defer src="static/site.js?v=33"></script>
+  <script defer src="static/explain.js?v=33"></script>
 </head>
 <body>
 
@@ -119,11 +119,18 @@
     <div class="inner row r-media">
       <div class="col-vis">
         <video data-auto muted loop playsinline preload="none" poster="static/img/xwam-anomaly.jpg"><source src="static/video/xwam-anomaly.mp4" type="video/mp4"></video>
+        <p class="vcap">X-WAM on a button task: it presses the button with 479&nbsp;ms inference, misses it with 26&nbsp;ms, and succeeds again with a longer chunk.</p>
       </div>
       <div class="col-text">
         <div class="kicker">Why it fails</div>
         <h3 class="big">A faster model can do worse.</h3>
-        <p class="sub">X-WAM presses the button with 479&nbsp;ms inference but misses it with 26&nbsp;ms. Executing a longer chunk, as FIT selects, restores success.</p>
+        <p class="sub">With the chunk length fixed, faster inference ends each executed window earlier, where even synchronous execution often fails. A longer chunk moves the window end (d + E) back.</p>
+        <div class="why-bars">
+          <div class="wb"><div class="wl"><b>Slower inference</b><span><i>d</i>&nbsp;=&nbsp;12, <i>E</i>&nbsp;=&nbsp;16 · ends at 28</span></div><div class="wt"><i class="fill slow" style="--v:91.7%"></i></div><div class="wv">91.7%</div></div>
+          <div class="wb"><div class="wl"><b>Faster inference</b><span><i>d</i>&nbsp;=&nbsp;4, <i>E</i>&nbsp;=&nbsp;16 · ends at 20</span></div><div class="wt"><i class="fill drop" style="--v:58.3%"></i></div><div class="wv drop">58.3%</div></div>
+          <div class="wb"><div class="wl"><b>Faster + FIT</b><span><i>d</i>&nbsp;=&nbsp;4, <i>E</i>&nbsp;=&nbsp;24 · ends at 28</span></div><div class="wt"><i class="fill fit" style="--v:93.3%"></i></div><div class="wv fit">93.3%</div></div>
+          <p class="wcap">X-WAM success on three latency-sensitive RoboCasa tasks, 60 episodes per bar. On LIBERO-10 the same speed-up costs ACT and GR00T 9 points each.</p>
+        </div>
       </div>
     </div>
   </section>

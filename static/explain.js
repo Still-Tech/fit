@@ -156,8 +156,9 @@
     const X = (n) => m.l + ((n - 0) / 34) * (W - m.l - m.r);
     const Y = (p) => H - m.b - ((p - 0.45) / (0.85 - 0.45)) * (H - m.t - m.b);
 
-    function draw() {
-      const pts = CURVE.filter((c) => c.n - d >= 2).map((c) => ({ E: c.n - d, p: c.p, se: c.se }));
+    function draw(dv, final) {
+      if (dv === undefined) { dv = d; final = true; }
+      const pts = CURVE.filter((c) => c.n - dv >= 2).map((c) => ({ E: c.n - dv, p: c.p, se: c.se }));
       const best = pts.reduce((a, b) => (b.p > a.p ? b : a));
       const thr = best.p - best.se;
       const pick = pts.filter((q) => q.p >= thr).reduce((a, b) => (b.E > a.E ? b : a));
@@ -179,28 +180,50 @@
       CURVE.forEach((c) => { g += `<circle cx="${X(c.n)}" cy="${Y(c.p)}" r="3" fill="#c9c9c9"/>`; });
       g += `<text class="hx-lab" x="${X(32) + 2}" y="${Y(CURVE[7].p) + 18}" text-anchor="end" fill="#9a9a9a">synchronous S(n)</text>`;
       // predicted async success S(d+E), x = E
-      if (d > 0) {
+      if (dv > 0.05) {
         CURVE.forEach((c) => {
-          if (c.n - d >= 2) g += `<line x1="${X(c.n)}" x2="${X(c.n - d) + 5}" y1="${Y(c.p)}" y2="${Y(c.p)}" stroke="#d9731f" stroke-opacity=".25" stroke-width="1" marker-end="url(#ce-arr)"/>`;
+          if (c.n - dv >= 2) g += `<line x1="${X(c.n)}" x2="${X(c.n - d) + 5}" y1="${Y(c.p)}" y2="${Y(c.p)}" stroke="#d9731f" stroke-opacity=".25" stroke-width="1" marker-end="url(#ce-arr)"/>`;
         });
       }
       const ap = pts.map((q) => `${X(q.E)},${Y(q.p)}`).join(' ');
       g += `<polyline points="${ap}" fill="none" stroke="#d9731f" stroke-width="2.6"/>`;
       pts.forEach((q) => {
         g += `<line x1="${X(q.E)}" x2="${X(q.E)}" y1="${Y(q.p - q.se)}" y2="${Y(q.p + q.se)}" stroke="#d9731f" stroke-opacity=".5"/>`;
-        g += `<circle cx="${X(q.E)}" cy="${Y(q.p)}" r="${q === pick ? 7 : 3.6}" fill="${q === pick ? '#fff' : '#d9731f'}" stroke="#d9731f" stroke-width="${q === pick ? 3 : 0}"/>`;
+        const on = final && q === pick;
+        g += `<circle cx="${X(q.E)}" cy="${Y(q.p)}" r="${on ? 7 : 3.6}" fill="${on ? '#fff' : '#d9731f'}" stroke="#d9731f" stroke-width="${on ? 3 : 0}"/>`;
       });
-      g += `<text class="hx-lab" x="${X(pick.E)}" y="${Y(pick.p) - 16}" text-anchor="middle" fill="#2b2b2b" font-weight="700">E = ${pick.E}</text>`;
+      if (final) g += `<text class="hx-lab" x="${X(pick.E)}" y="${Y(pick.p) - 16}" text-anchor="middle" fill="#2b2b2b" font-weight="700">E = ${pick.E}</text>`;
       g = `<defs><marker id="ce-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#d9731f" fill-opacity=".5"/></marker></defs>` + g;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = g;
-      out.innerHTML = `At <i>d</i> = ${d}, FIT executes <b>E = ${pick.E}</b> steps per chunk: the longest length whose predicted success S(${d}+E) stays within one standard error of the best.`;
+      if (final) out.innerHTML = `At <i>d</i> = ${d}, FIT executes <b>E = ${pick.E}</b> steps per chunk: the longest length whose predicted success S(${d}+E) stays within one standard error of the best.`;
     }
-    btns.forEach((b) => b.addEventListener('click', () => {
-      d = +b.dataset.d;
-      btns.forEach((x) => x.classList.toggle('on', x === b));
-      draw();
-    }));
+    // slide the predicted curve from the current delay to the new one, then mark the chosen E
+    let dv = d, anim = 0;
+    function go(nd) {
+      const from = dv, t0 = performance.now(), id = ++anim, dur = 650;
+      btns.forEach((x) => x.classList.toggle('on', +x.dataset.d === nd));
+      const step = (now) => {
+        if (id !== anim) return;
+        const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        dv = from + (nd - from) * e;
+        if (u < 1) { draw(dv, false); RAF(step); } else { dv = d = nd; draw(); }
+      };
+      RAF(step);
+    }
+    // auto-advance d = 0 → 4 → 8 → 12 while on screen; hover pauses, a click jumps and restarts the clock
+    const ORDER = [0, 4, 8, 12], DWELL = 3200;
+    const box = svg.closest('.explainer') || svg;
+    let seen = false, hover = false, last = performance.now();
+    box.addEventListener('mouseenter', () => { hover = true; });
+    box.addEventListener('mouseleave', () => { hover = false; last = performance.now(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; last = performance.now(); }, { threshold: 0.4 }).observe(box);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setInterval(() => {
+      if (!seen || hover || reduce) { last = performance.now(); return; }
+      if (performance.now() - last >= DWELL) { last = performance.now(); go(ORDER[(ORDER.indexOf(d) + 1) % ORDER.length]); }
+    }, 100);
+    btns.forEach((b) => b.addEventListener('click', () => { last = performance.now(); go(+b.dataset.d); }));
     draw();
   }
 
