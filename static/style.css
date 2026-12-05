@@ -378,3 +378,7 @@ figure { margin: 0; }
 .real-pair .cmp { display: flex; flex-direction: column; justify-content: center; padding: 18px 10px; }
 .real-pair .cmp .val { font-size: 40px; }
 main section[id] { scroll-margin-top: -24px; }
+
+/* title on two lines */
+h1.title { max-width: none; font-size: clamp(28px, 3.8vw, 54px); white-space: nowrap; }
+@media (max-width: 760px) { h1.title { white-space: normal; text-wrap: balance; } .br-wide { display: none; } }
