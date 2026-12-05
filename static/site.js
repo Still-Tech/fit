@@ -302,9 +302,17 @@
     els.forEach((el) => io.observe(el));
   }
   document.addEventListener('DOMContentLoaded', () => {
-    fitHero(); reveal();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
-    window.addEventListener('load', fitHero);
+    let touched = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, () => { touched = true; }, { once: true, passive: true }));
+    const jump = () => {                    // re-align a #hash target once the hero has its final height
+      if (touched || !location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    };
+    const refit = () => { fitHero(); jump(); };
+    refit(); reveal();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    window.addEventListener('load', () => { refit(); setTimeout(jump, 120); });
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitHero, 60); });
   });
 })();

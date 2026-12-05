@@ -385,3 +385,11 @@ table.res tr.fit td:first-child, table.real tr.fit td:first-child { box-shadow: 
 .top .btn { padding: clamp(5px, .8vh, 7px) 16px; font-size: 14.5px; }
 .top .demo { margin-top: clamp(14px, 3.2vh, 44px); }
 .top .demo-foot { font-size: 13px; margin-top: 8px; }
+
+/* ================= v24: demos → method → numbers ================= */
+.kicker { font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fit); margin: 0 0 10px; }
+.band.dark .kicker { color: var(--fit-lite); }
+.intro.band { padding: 96px 24px; }
+.intro.band .tldr { font-size: 32px; }
+#results .table-fold summary, #results details { background: transparent; }
+@media (max-width: 960px) { .intro.band { padding: 60px 20px; } .intro.band .tldr { font-size: 24px; } }
