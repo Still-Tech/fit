@@ -506,19 +506,6 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 .done.show { transform: translate(-100%, 0) scale(1); }
 .tag-rate { top: auto; bottom: 10px; right: 10px; }
 @media (max-width: 700px) { .done { left: calc(var(--c) * 33.571% + 32.857% - 5px); top: calc(var(--r) * 50.95% + 5px); } .tag-rate { bottom: 6px; } }
-/* v38: official-default tiles flag each inference (times read off the trial speed plot) */
-.stall { position: absolute; left: calc(var(--c) * 33.571% + 32.857% - 12px); top: calc(49.05% - 12px); transform: translate(-100%, -100%);
-  background: rgba(20,22,26,.78); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px 6px 10px; border-radius: 999px; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 7px; pointer-events: none; opacity: 0; transition: opacity .3s, background-color .12s; }
-.stall::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex: none; }
-.stall b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
-.stall.on { opacity: 1; }
-.stall.hit { background: #dc2626; }
-.stall.hit::before { background: #fff; }
-.stall.end { opacity: .8; }
-.stall[data-col="0"] { --c: 0; } .stall[data-col="1"] { --c: 1; } .stall[data-col="2"] { --c: 2; }
-@media (max-width: 700px) { .stall { font-size: 10px; padding: 3px 7px 3px 6px; gap: 4px; left: calc(var(--c) * 33.571% + 32.857% - 5px); top: calc(49.05% - 5px); } .stall::before { width: 6px; height: 6px; } }
-@media (max-width: 700px) { .stall .lb { display: none; } }
 /* v38: real-robot button trial, temporal ensembling (timeout) vs FIT, side by side */
 #real .real-clip { position: relative; margin: 28px auto 0; }
 #real .real-clip video { display: block; width: 100%; border-radius: 10px; }
@@ -537,10 +524,3 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 @media (max-width: 700px) { .rc-badge { font-size: 10px; padding: 3px 7px; bottom: 5px; right: calc(50.7% + 5px); } .rc-badge.rc-right { right: 5px; }
   #real .real-clip .tag { top: 5px; left: 5px; } #real .real-clip .tag.rc-right { left: calc(50.7% + 5px); } #real .real-clip .tag-rate { display: none; } }
 @media (max-width: 700px) { .rc-badge .rc-long { display: none; } }
-
-/* v42: red ring on an official-default tile while it infers */
-.inf-ring { position: absolute; left: calc(var(--c) * 33.571%); top: 0; width: 32.857%; height: 49.05%; box-shadow: inset 0 0 0 3px #ef4444; opacity: 0; transition: opacity .08s; pointer-events: none; }
-.inf-ring[data-col="0"] { --c: 0; border-top-left-radius: 10px; } .inf-ring[data-col="1"] { --c: 1; } .inf-ring[data-col="2"] { --c: 2; border-top-right-radius: 10px; }
-.inf-ring.hit { opacity: 1; }
-
-@media (max-width: 700px) { .inf-ring { box-shadow: inset 0 0 0 2px #ef4444; } }
