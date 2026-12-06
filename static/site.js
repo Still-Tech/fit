@@ -315,7 +315,7 @@
     }
   }
   // every band = one screen: shrink its elastic media until the content fits the window
-  const ELASTIC = { rollouts: ['.stage-main'], why: ['.col-vis video'], handover: ['.explainer.panel'],
+  const ELASTIC = { rollouts: ['.stage-main'], real: ['.real-clip'], why: ['.col-vis video'], handover: ['.explainer.panel'],
     length: ['.explainer.panel'], results: ['.chart-card'], serving: ['.col-vis video'], video: ['.stage-player'] };
   function fitBands() {
     const desk = window.innerWidth > 960;
@@ -407,5 +407,15 @@
     };
     const loop = () => { upd(); if (!v.paused) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop)); };
     v.addEventListener('play', loop); v.addEventListener('seeked', upd); v.addEventListener('timeupdate', upd);
+  });
+})();
+
+/* real-robot button clip: outcome badges appear at the trial's end */
+(function () {
+  document.addEventListener('DOMContentLoaded', () => {
+    const v = document.querySelector('#real .real-clip video'), bs = document.querySelectorAll('#real .rc-badge');
+    if (!v || !bs.length) return;
+    const upd = () => bs.forEach((b) => b.classList.toggle('show', v.currentTime >= +b.dataset.t && v.currentTime < v.duration - 0.15));
+    v.addEventListener('timeupdate', upd); v.addEventListener('seeked', upd);
   });
 })();
