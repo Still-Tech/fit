@@ -394,6 +394,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.querySelector('.demo-frame video'), cs = [...document.querySelectorAll('.demo-frame .stall')];
     if (!v || !cs.length) return;
+    const rings = cs.map((c) => document.querySelector(`.demo-frame .inf-ring[data-col="${c.dataset.col}"]`));
     const P = cs.map((c) => c.dataset.p.split(';').map((s) => s.split(',').map(Number)));
     const fin = cs.map((c) => { const d = document.querySelector(`.demo-frame .done[data-row="0"][data-col="${c.dataset.col}"]`); return d ? +d.dataset.t : Infinity; });
     const upd = () => {
@@ -401,7 +402,7 @@
       cs.forEach((c, i) => {
         let n = 0, hit = false;
         for (const [a, b] of P[i]) { if (t >= a) n++; if (t >= a && t < b) hit = true; }
-        c.classList.toggle('on', n > 0 && !wrap); c.classList.toggle('hit', hit); c.classList.toggle('end', t >= fin[i]);
+        c.classList.toggle('on', n > 0 && !wrap); c.classList.toggle('hit', hit); c.classList.toggle('end', t >= fin[i]); if (rings[i]) rings[i].classList.toggle('hit', hit && !wrap);
         c.querySelector('b').textContent = '×' + n;
       });
     };

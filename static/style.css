@@ -537,3 +537,10 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 @media (max-width: 700px) { .rc-badge { font-size: 10px; padding: 3px 7px; bottom: 5px; right: calc(50.7% + 5px); } .rc-badge.rc-right { right: 5px; }
   #real .real-clip .tag { top: 5px; left: 5px; } #real .real-clip .tag.rc-right { left: calc(50.7% + 5px); } #real .real-clip .tag-rate { display: none; } }
 @media (max-width: 700px) { .rc-badge .rc-long { display: none; } }
+
+/* v42: red ring on an official-default tile while it infers */
+.inf-ring { position: absolute; left: calc(var(--c) * 33.571%); top: 0; width: 32.857%; height: 49.05%; box-shadow: inset 0 0 0 3px #ef4444; opacity: 0; transition: opacity .08s; pointer-events: none; }
+.inf-ring[data-col="0"] { --c: 0; border-top-left-radius: 10px; } .inf-ring[data-col="1"] { --c: 1; } .inf-ring[data-col="2"] { --c: 2; border-top-right-radius: 10px; }
+.inf-ring.hit { opacity: 1; }
+
+@media (max-width: 700px) { .inf-ring { box-shadow: inset 0 0 0 2px #ef4444; } }
