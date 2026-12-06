@@ -388,3 +388,24 @@
     v.addEventListener('timeupdate', upd); v.addEventListener('seeked', upd);
   });
 })();
+
+/* hero: official-default tiles light up while the robot waits for inference; the count accumulates */
+(function () {
+  document.addEventListener('DOMContentLoaded', () => {
+    const v = document.querySelector('.demo-frame video'), cs = [...document.querySelectorAll('.demo-frame .stall')];
+    if (!v || !cs.length) return;
+    const P = cs.map((c) => c.dataset.p.split(';').map((s) => s.split(',').map(Number)));
+    const fin = cs.map((c) => { const d = document.querySelector(`.demo-frame .done[data-row="0"][data-col="${c.dataset.col}"]`); return d ? +d.dataset.t : Infinity; });
+    const upd = () => {
+      const t = v.currentTime, wrap = v.duration && t >= v.duration - 0.15;
+      cs.forEach((c, i) => {
+        let n = 0, hit = false;
+        for (const [a, b] of P[i]) { if (t >= a) n++; if (t >= a && t < b) hit = true; }
+        c.classList.toggle('on', n > 0 && !wrap); c.classList.toggle('hit', hit); c.classList.toggle('end', t >= fin[i]);
+        c.querySelector('b').textContent = '×' + n;
+      });
+    };
+    const loop = () => { upd(); if (!v.paused) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop)); };
+    v.addEventListener('play', loop); v.addEventListener('seeked', upd); v.addEventListener('timeupdate', upd);
+  });
+})();
