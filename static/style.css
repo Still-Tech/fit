@@ -491,7 +491,7 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 .wv { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
 .formula + br, .col-text .formula { margin-bottom: 8px; }
 
-.tag-rate { top: 10px; left: auto; right: 10px; background: rgba(0,0,0,.45); font-weight: 500; }
+.tag-rate { top: 10px; left: auto; right: 10px; }
 .done { position: absolute; left: calc(var(--c) * 33.571% + 16.43%); top: calc(var(--r) * 50.95% + 24.5%); transform: translate(-50%, -50%) scale(.9);
   background: rgba(20,22,26,.82); color: #fff; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
   opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; }
