@@ -524,7 +524,7 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 #real .real-clip video { display: block; width: 100%; border-radius: 10px; }
 #real .real-clip .tag { top: 10px; left: 10px; }
 #real .real-clip .tag.rc-right { left: calc(50.7% + 10px); }
-#real .real-clip .tag-rate { top: 10px; left: auto; right: 10px; }
+#real .real-clip .tag-rate { top: 10px; bottom: auto; left: auto; right: 10px; }
 .rc-badge { position: absolute; bottom: 10px; right: calc(50.7% + 10px); transform: scale(.9); transform-origin: right bottom;
   background: rgba(20,22,26,.82); color: #fff; font-size: 14px; font-weight: 600; padding: 6px 13px; border-radius: 999px; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
