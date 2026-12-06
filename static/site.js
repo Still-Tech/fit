@@ -389,7 +389,7 @@
   });
 })();
 
-/* hero: official-default tiles light up while the robot waits for inference; the count accumulates */
+/* hero: official-default tiles light up during each inference (red bands of the trial speed plot); the count accumulates */
 (function () {
   document.addEventListener('DOMContentLoaded', () => {
     const v = document.querySelector('.demo-frame video'), cs = [...document.querySelectorAll('.demo-frame .stall')];

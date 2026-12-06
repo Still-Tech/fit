@@ -506,7 +506,7 @@ h2, .col-text h2, .head-row h2, .stage h2, h3.big { font-size: clamp(26px, 3.6vh
 .done.show { transform: translate(-100%, 0) scale(1); }
 .tag-rate { top: auto; bottom: 10px; right: 10px; }
 @media (max-width: 700px) { .done { left: calc(var(--c) * 33.571% + 32.857% - 5px); top: calc(var(--r) * 50.95% + 5px); } .tag-rate { bottom: 6px; } }
-/* v38: official-default tiles flag each inference pause (times read off the trial's speed plot) */
+/* v38: official-default tiles flag each inference (times read off the trial speed plot) */
 .stall { position: absolute; left: calc(var(--c) * 33.571% + 32.857% - 12px); top: calc(49.05% - 12px); transform: translate(-100%, -100%);
   background: rgba(20,22,26,.78); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px 6px 10px; border-radius: 999px; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 7px; pointer-events: none; opacity: 0; transition: opacity .3s, background-color .12s; }
